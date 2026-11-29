@@ -111,6 +111,9 @@ The profile page is implemented as a read-oriented account screen:
 - Load and display Steam integration settings
 - Save and test a SteamID64
 - Synchronize and display Steam library counts
+- Display Epic Games and Xbox integration placeholders
+- Display a BGStats export file picker; importing is unavailable until a
+  backend import endpoint and contract are provided
 
 Profile editing, password changes, profile pictures, active sessions,
 and password-management controls are not implemented on this page.
@@ -290,6 +293,14 @@ Not implemented:
 - Backend BoardGameGeek collection synchronization
 - Persistent BGG sync status and timestamp
 - Board Game Arena integration
+- Epic Games integration
+- Xbox integration
+
+## 11C. BGStats Import
+
+The profile page displays a BGStats import card with a file picker. The import
+button remains disabled because this frontend repository does not include a
+BGStats import API endpoint or request contract.
 
 ---
 

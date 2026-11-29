@@ -150,7 +150,8 @@ export default function BggIntegrationCard({
           }
         : {
             label: "Unavailable",
-            description: "BGG collection sync is not available yet.",
+            description:
+              "Collection sync is unavailable until backend support is implemented.",
           };
 
   const handleSave = async () => {

@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom";
 
 import BggIntegrationCard from "@/features/integrations/components/BggIntegrationCard";
 import { bggApi } from "@/features/integrations/api/BggApi";
+import BgStatsImportCard from "@/features/integrations/components/BgStatsImportCard";
 import SteamIntegrationCard from "@/features/integrations/components/SteamIntegrationCard";
 import {
   steamApi,
@@ -506,6 +507,15 @@ export const UserProfilePage = () => {
             title="Board Game Arena"
             description="Connect your BGA account."
           />
+          <ServiceCard
+            title="Epic Games"
+            description="Connect your Epic Games account."
+          />
+          <ServiceCard
+            title="Xbox"
+            description="Connect your Xbox account."
+          />
+          <BgStatsImportCard />
         </div>
         {bggProfileError && (
           <p role="alert" className="mt-4 text-sm text-red-400">
@@ -641,5 +651,9 @@ const ServiceCard = ({ title, description }: ServiceCardProps) => (
     <h3 className="font-medium text-white">{title}</h3>
 
     <p className="mt-2 text-sm text-slate-400">{description}</p>
+
+    <p className="mt-4 text-xs text-slate-500">
+      Connection is unavailable until backend support is implemented.
+    </p>
   </div>
 );
