@@ -23,6 +23,10 @@ type Props = {
   initialGamesCount?: number;
   initialImportedGamesCount?: number;
   lastSyncAt?: string | null;
+  initialPersonaName?: string | null;
+  initialAvatarUrl?: string | null;
+  initialProfileUrl?: string | null;
+  initialVisibility?: number | null;
   onSave: (steamId: string) => Promise<void>;
   onTestConnection: () => Promise<TestSteamConnectionResponse>;
   onSyncLibrary: () => Promise<SyncSteamLibraryResponse>;
@@ -34,6 +38,10 @@ export default function SteamIntegrationCard({
   initialGamesCount = 0,
   initialImportedGamesCount = 0,
   lastSyncAt = null,
+  initialPersonaName,
+  initialAvatarUrl,
+  initialProfileUrl,
+  initialVisibility,
   onSave,
   onTestConnection,
   onSyncLibrary,
@@ -54,6 +62,10 @@ export default function SteamIntegrationCard({
     apiReachable: initialConnected,
     gamesCount: initialGamesCount,
     importedGamesCount: initialImportedGamesCount,
+    personaName: initialPersonaName,
+    avatarUrl: initialAvatarUrl,
+    profileUrl: initialProfileUrl,
+    visibility: initialVisibility,
   });
   const [previousInitialProfile, setPreviousInitialProfile] = useState({
     steamId: initialSteamId,
@@ -61,14 +73,23 @@ export default function SteamIntegrationCard({
     gamesCount: initialGamesCount,
     importedGamesCount: initialImportedGamesCount,
     lastSyncAt,
+    personaName: initialPersonaName,
+    avatarUrl: initialAvatarUrl,
+    profileUrl: initialProfileUrl,
+    visibility: initialVisibility,
   });
+  const [isSaving, setIsSaving] = useState(false);
 
   if (
     previousInitialProfile.steamId !== initialSteamId ||
     previousInitialProfile.connected !== initialConnected ||
     previousInitialProfile.gamesCount !== initialGamesCount ||
     previousInitialProfile.importedGamesCount !== initialImportedGamesCount ||
-    previousInitialProfile.lastSyncAt !== lastSyncAt
+    previousInitialProfile.lastSyncAt !== lastSyncAt ||
+    previousInitialProfile.personaName !== initialPersonaName ||
+    previousInitialProfile.avatarUrl !== initialAvatarUrl ||
+    previousInitialProfile.profileUrl !== initialProfileUrl ||
+    previousInitialProfile.visibility !== initialVisibility
   ) {
     setPreviousInitialProfile({
       steamId: initialSteamId,
@@ -76,6 +97,10 @@ export default function SteamIntegrationCard({
       gamesCount: initialGamesCount,
       importedGamesCount: initialImportedGamesCount,
       lastSyncAt,
+      personaName: initialPersonaName,
+      avatarUrl: initialAvatarUrl,
+      profileUrl: initialProfileUrl,
+      visibility: initialVisibility,
     });
     setSteamId(initialSteamId);
     setSavedSteamId(initialSteamId);
@@ -88,6 +113,10 @@ export default function SteamIntegrationCard({
       apiReachable: initialConnected,
       gamesCount: initialGamesCount,
       importedGamesCount: initialImportedGamesCount,
+      personaName: initialPersonaName,
+      avatarUrl: initialAvatarUrl,
+      profileUrl: initialProfileUrl,
+      visibility: initialVisibility,
     });
   }
 
@@ -130,6 +159,44 @@ export default function SteamIntegrationCard({
 
     return new Date(lastSync).toLocaleString();
   }, [lastSync]);
+  const gameCountsMatch =
+    connection.success &&
+    connection.gamesCount === connection.importedGamesCount;
+  const syncStatus = isSyncing
+    ? {
+        label: "Syncing...",
+        description: "Your library is being updated.",
+        className: "text-slate-300",
+      }
+    : !connection.success
+      ? {
+          label: "Connection unavailable",
+          description: "Verify your Steam connection to check sync status.",
+          className: "text-slate-300",
+        }
+      : !lastSync
+        ? {
+            label: "Never synced",
+            description: "No successful sync recorded.",
+            className: "text-slate-300",
+          }
+        : gameCountsMatch
+          ? {
+              label: "Synced",
+              description: "Steam and XPBRO game counts match.",
+              className: "text-emerald-400",
+            }
+          : {
+              label: "Out of sync",
+              description: `${connection.gamesCount} in Steam vs ${connection.importedGamesCount} in XPBRO.`,
+              className: "text-amber-400",
+            };
+  const hasSteamProfileDetails = Boolean(
+    connection.personaName ||
+      connection.avatarUrl ||
+      connection.profileUrl ||
+      connection.visibility != null,
+  );
 
   useEffect(() => {
     if (!showSteamIdHelp) {
@@ -161,6 +228,7 @@ export default function SteamIntegrationCard({
 
     try {
       setError("");
+      setIsSaving(true);
       await onSave(value);
       setSavedSteamId(value);
       setConnection({
@@ -174,6 +242,23 @@ export default function SteamIntegrationCard({
       setLastSync(null);
     } catch {
       setError("Could not save your Steam ID.");
+      return;
+    } finally {
+      setIsSaving(false);
+    }
+
+    try {
+      setIsTesting(true);
+      const result = await onTestConnection();
+      setConnection(result);
+
+      if (!result.success) {
+        setError("Steam ID saved, but connection verification failed.");
+      }
+    } catch {
+      setError("Steam ID saved, but Steam profile details could not be loaded.");
+    } finally {
+      setIsTesting(false);
     }
   };
 
@@ -259,46 +344,89 @@ export default function SteamIntegrationCard({
         </div>
       </div>
 
-      {connection.success && (
-        <div className="grid gap-4 border-b border-slate-800 p-6 md:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <Library size={16} />
-              <span className="text-xs uppercase tracking-wider">
-                Steam Library
-              </span>
-            </div>
-            <div className="mt-2 text-2xl font-bold text-white">
-              {connection.gamesCount}
-            </div>
-            <div className="text-sm text-slate-500">Games Found</div>
+      <div className="grid gap-3 border-b border-slate-800 p-4 md:grid-cols-3">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div className="flex items-center gap-2 text-slate-400">
+            <Library size={14} />
+            <span className="text-xs uppercase tracking-wider">
+              Steam Library
+            </span>
           </div>
+          <div className="mt-1.5 text-xl font-bold text-white">
+            {connection.success ? connection.gamesCount : "—"}
+          </div>
+          <div className="text-xs text-slate-500">
+            {connection.success ? "Games found" : "Test connection to load"}
+          </div>
+        </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <Gamepad2 size={16} />
-              <span className="text-xs uppercase tracking-wider">
-                XPBRO Library
-              </span>
-            </div>
-            <div className="mt-2 text-2xl font-bold text-white">
-              {connection.importedGamesCount}
-            </div>
-            <div className="text-sm text-slate-500">Imported Games</div>
+        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div className="flex items-center gap-2 text-slate-400">
+            <Gamepad2 size={14} />
+            <span className="text-xs uppercase tracking-wider">
+              XPBRO Library
+            </span>
           </div>
+          <div className="mt-1.5 text-xl font-bold text-white">
+            {connection.success ? connection.importedGamesCount : "—"}
+          </div>
+          <div className="text-xs text-slate-500">
+            {connection.success
+              ? "Steam games in XPBRO"
+              : "Test connection to load"}
+          </div>
+        </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <RefreshCw size={16} />
-              <span className="text-xs uppercase tracking-wider">
-                Sync Status
-              </span>
-            </div>
-            <div className="mt-2 text-lg font-semibold text-emerald-400">
-              Up To Date
-            </div>
-            <div className="text-sm text-slate-500">Last sync successful</div>
+        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div className="flex items-center gap-2 text-slate-400">
+            <RefreshCw size={14} />
+            <span className="text-xs uppercase tracking-wider">
+              Sync Status
+            </span>
           </div>
+          <div className={`mt-1.5 text-base font-semibold ${syncStatus.className}`}>
+            {syncStatus.label}
+          </div>
+          <div className="text-xs text-slate-500">{syncStatus.description}</div>
+        </div>
+      </div>
+
+      {hasSteamProfileDetails && (
+        <div className="flex items-center gap-3 border-b border-slate-800 px-4 py-3">
+          {connection.avatarUrl && (
+            <img
+              src={connection.avatarUrl}
+              alt=""
+              className="h-12 w-12 rounded-lg object-cover"
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            {connection.personaName && (
+              <div className="truncate font-semibold text-white">
+                {connection.personaName}
+              </div>
+            )}
+            {connection.profileUrl && (
+              <a
+                href={connection.profileUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="block truncate text-xs text-sky-300 hover:underline"
+              >
+                {connection.profileUrl}
+              </a>
+            )}
+            {connection.visibility != null && (
+              <div className="text-xs text-slate-400">
+                Profile visibility: {getVisibilityLabel(connection.visibility)}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {connection.success && !hasSteamProfileDetails && (
+        <div className="border-b border-slate-800 px-4 py-3 text-xs text-slate-400">
+          Steam profile details were not returned by the API.
         </div>
       )}
 
@@ -354,6 +482,7 @@ export default function SteamIntegrationCard({
           type="text"
           inputMode="numeric"
           maxLength={17}
+          disabled={isSaving || isTesting}
           value={steamId}
           onChange={(event) => {
             setSteamId(event.target.value);
@@ -395,7 +524,7 @@ export default function SteamIntegrationCard({
           <button
             type="button"
             onClick={handleSave}
-            disabled={!validSteamId || !hasChanges}
+            disabled={!validSteamId || !hasChanges || isSaving || isTesting}
             className="
               rounded-xl
               bg-gradient-to-r
@@ -410,13 +539,17 @@ export default function SteamIntegrationCard({
               disabled:opacity-40
             "
           >
-            {configured ? "Change Steam ID" : "Set Steam ID"}
+            {isSaving
+              ? "Saving..."
+              : configured
+                ? "Change Steam ID"
+                : "Set Steam ID"}
           </button>
 
           <button
             type="button"
             onClick={handleTest}
-            disabled={!configured || hasChanges || isTesting}
+            disabled={!configured || hasChanges || isTesting || isSaving}
             className="
               flex items-center gap-2
               rounded-xl
@@ -446,7 +579,7 @@ export default function SteamIntegrationCard({
           <button
             type="button"
             onClick={handleSync}
-            disabled={!connection.success || isSyncing}
+            disabled={!connection.success || isSyncing || isSaving || isTesting}
             className="
               flex items-center gap-2
               rounded-xl
@@ -515,6 +648,19 @@ export default function SteamIntegrationCard({
       </div>
     </div>
   );
+}
+
+function getVisibilityLabel(visibility: number) {
+  switch (visibility) {
+    case 1:
+      return "Private";
+    case 2:
+      return "Friends only";
+    case 3:
+      return "Public";
+    default:
+      return `Unknown (${visibility})`;
+  }
 }
 
 function VerificationItem({

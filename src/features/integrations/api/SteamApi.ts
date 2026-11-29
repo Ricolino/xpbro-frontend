@@ -7,6 +7,10 @@ export type SteamProfileResponse = {
   gamesCount: number;
   importedGamesCount: number;
   lastSyncAt: string | null;
+  personaName?: string | null;
+  avatarUrl?: string | null;
+  profileUrl?: string | null;
+  visibility?: number | null;
 };
 
 export type TestSteamConnectionResponse = {
@@ -16,6 +20,10 @@ export type TestSteamConnectionResponse = {
   apiReachable: boolean;
   gamesCount: number;
   importedGamesCount: number;
+  personaName?: string | null;
+  avatarUrl?: string | null;
+  profileUrl?: string | null;
+  visibility?: number | null;
 };
 
 export type SyncSteamLibraryResponse = {

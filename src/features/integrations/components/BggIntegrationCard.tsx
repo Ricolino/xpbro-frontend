@@ -109,6 +109,22 @@ export default function BggIntegrationCard({
 
     return date.toLocaleString();
   }, [lastSync]);
+  const syncStatus = isSyncing
+    ? { label: "Syncing...", description: "Your collection is being updated." }
+    : lastSync
+      ? {
+          label: "Synced",
+          description: "Most recent sync completed successfully.",
+        }
+      : onSyncCollection
+        ? {
+            label: "Never synced",
+            description: "No successful sync recorded.",
+          }
+        : {
+            label: "Unavailable",
+            description: "BGG collection sync is not available yet.",
+          };
 
   const handleSave = async () => {
     const value = username.trim();
@@ -161,12 +177,19 @@ export default function BggIntegrationCard({
   };
 
   const handleSync = async () => {
+    if (!onSyncCollection) {
+      return;
+    }
+
     try {
+      setError("");
       setIsSyncing(true);
 
-      await onSyncCollection?.();
+      await onSyncCollection();
 
       setLastSync(new Date().toISOString());
+    } catch {
+      setError("Unable to sync your BGG collection.");
     } finally {
       setIsSyncing(false);
     }
@@ -200,7 +223,7 @@ export default function BggIntegrationCard({
 
                   <div className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs text-slate-400">
                     <Clock3 size={12} />
-                    Last sync: {lastSyncLabel}
+                    Last sync: {onSyncCollection ? lastSyncLabel : "Not available"}
                   </div>
                 </div>
               )}
@@ -217,54 +240,62 @@ export default function BggIntegrationCard({
 
       {/* STATS */}
 
-      {connection.success && (
-        <div className="grid gap-4 border-b border-slate-800 p-6 md:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <Library size={16} />
-              <span className="text-xs uppercase tracking-wider">
-                BGG Collection
-              </span>
-            </div>
-
-            <div className="mt-2 text-2xl font-bold text-white">
-              {connection.collectionCount ?? 0}
-            </div>
-
-            <div className="text-sm text-slate-500">Games Found</div>
+      <div className="grid gap-3 border-b border-slate-800 p-4 md:grid-cols-3">
+        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div className="flex items-center gap-2 text-slate-400">
+            <Library size={14} />
+            <span className="text-xs uppercase tracking-wider">
+              BGG Collection
+            </span>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <Gamepad2 size={16} />
-              <span className="text-xs uppercase tracking-wider">
-                XPBRO Library
-              </span>
-            </div>
-
-            <div className="mt-2 text-2xl font-bold text-white">
-              {connection.importedGamesCount ?? 0}
-            </div>
-
-            <div className="text-sm text-slate-500">Imported Games</div>
+          <div className="mt-1.5 text-xl font-bold text-white">
+            {connection.success ? connection.collectionCount ?? 0 : "—"}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-            <div className="flex items-center gap-2 text-slate-400">
-              <RefreshCw size={16} />
-              <span className="text-xs uppercase tracking-wider">
-                Sync Status
-              </span>
-            </div>
-
-            <div className="mt-2 text-lg font-semibold text-emerald-400">
-              Up To Date
-            </div>
-
-            <div className="text-sm text-slate-500">Last sync successful</div>
+          <div className="text-xs text-slate-500">
+            {connection.success ? "Games found" : "Test connection to load"}
           </div>
         </div>
-      )}
+
+        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div className="flex items-center gap-2 text-slate-400">
+            <Gamepad2 size={14} />
+            <span className="text-xs uppercase tracking-wider">
+              XPBRO Library
+            </span>
+          </div>
+
+          <div className="mt-1.5 text-xl font-bold text-white">
+            {connection.success ? connection.importedGamesCount ?? 0 : "—"}
+          </div>
+
+          <div className="text-xs text-slate-500">
+            {connection.success ? "Imported games" : "Test connection to load"}
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-3">
+          <div className="flex items-center gap-2 text-slate-400">
+            <RefreshCw size={14} />
+            <span className="text-xs uppercase tracking-wider">
+              Sync Status
+            </span>
+          </div>
+
+          <div
+            className={`mt-1.5 text-base font-semibold ${
+              lastSync ? "text-emerald-400" : "text-slate-300"
+            }`}
+          >
+            {syncStatus.label}
+          </div>
+
+          <div className="text-xs text-slate-500">
+            {syncStatus.description}
+          </div>
+        </div>
+      </div>
 
       {/* FORM */}
 
@@ -344,7 +375,7 @@ export default function BggIntegrationCard({
 
           <button
             onClick={handleSync}
-            disabled={!connection.success || isSyncing}
+            disabled={!connection.success || isSyncing || !onSyncCollection}
             className="
               flex items-center gap-2
               rounded-xl

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BadgeCheck, Mail, Shield } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthContext";
+import { useLocation } from "react-router-dom";
 
 import BggIntegrationCard from "@/features/integrations/components/BggIntegrationCard";
 import { bggApi } from "@/features/integrations/api/BggApi";
@@ -13,7 +14,9 @@ import {
 
 export const UserProfilePage = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const [bggUsername, setBggUsername] = useState("");
+  const [bggProfileError, setBggProfileError] = useState("");
   const [steamProfile, setSteamProfile] = useState<SteamProfileResponse>({
     steamId: "",
     configured: false,
@@ -29,31 +32,90 @@ export const UserProfilePage = () => {
       return;
     }
 
-    const loadBgg = async () => {
-      const profile = await bggApi.getProfile();
+    let active = true;
 
-      setBggUsername(profile.username);
+    const loadBgg = async () => {
+      try {
+        const profile = await bggApi.getProfile();
+
+        if (active) {
+          setBggUsername(profile.username);
+          setBggProfileError("");
+        }
+      } catch {
+        if (active) {
+          setBggProfileError("Could not load your BGG integration settings.");
+        }
+      }
     };
 
     void loadBgg();
-  }, [user]);
+
+    return () => {
+      active = false;
+    };
+  }, [user, location.key]);
 
   useEffect(() => {
     if (!user) {
       return;
     }
 
+    let active = true;
+
     const loadSteamProfile = async () => {
       try {
-        setSteamProfile(await steamApi.getProfile());
-        setSteamProfileError("");
+        const profile = await steamApi.getProfile();
+
+        if (active) {
+          setSteamProfile(profile);
+          setSteamProfileError("");
+        }
+
+        if (!active || !profile.configured) {
+          return;
+        }
+
+        try {
+          const connection = await steamApi.testConnection();
+
+          if (active) {
+            setSteamProfile((current) => ({
+              ...current,
+              connected: connection.success,
+              personaName: connection.personaName ?? current.personaName,
+              avatarUrl: connection.avatarUrl ?? current.avatarUrl,
+              profileUrl: connection.profileUrl ?? current.profileUrl,
+              visibility: connection.visibility ?? current.visibility,
+            }));
+            setSteamProfileError(
+              connection.success
+                ? ""
+                : "Could not verify your Steam account.",
+            );
+          }
+        } catch {
+          if (active) {
+            setSteamProfileError(
+              "Could not load your Steam profile details.",
+            );
+          }
+        }
       } catch {
-        setSteamProfileError("Could not load your Steam integration settings.");
+        if (active) {
+          setSteamProfileError(
+            "Could not load your Steam integration settings.",
+          );
+        }
       }
     };
 
     void loadSteamProfile();
-  }, [user]);
+
+    return () => {
+      active = false;
+    };
+  }, [user, location.key]);
 
   if (!user) {
     return null;
@@ -307,9 +369,14 @@ export const UserProfilePage = () => {
             initialGamesCount={steamProfile.gamesCount}
             initialImportedGamesCount={steamProfile.importedGamesCount}
             lastSyncAt={steamProfile.lastSyncAt}
+            initialPersonaName={steamProfile.personaName}
+            initialAvatarUrl={steamProfile.avatarUrl}
+            initialProfileUrl={steamProfile.profileUrl}
+            initialVisibility={steamProfile.visibility}
             onSave={async (steamId) => {
               await steamApi.saveSteamId(steamId);
 
+              setSteamProfileError("");
               setSteamProfile((current) => ({
                 ...current,
                 steamId,
@@ -318,10 +385,46 @@ export const UserProfilePage = () => {
                 gamesCount: 0,
                 importedGamesCount: 0,
                 lastSyncAt: null,
+                personaName: null,
+                avatarUrl: null,
+                profileUrl: null,
+                visibility: null,
               }));
             }}
-            onTestConnection={() => steamApi.testConnection()}
-            onSyncLibrary={() => steamApi.syncLibrary()}
+            onTestConnection={async () => {
+              const result = await steamApi.testConnection();
+
+              setSteamProfile((current) => ({
+                ...current,
+                connected: result.success,
+                gamesCount: result.gamesCount,
+                importedGamesCount: result.importedGamesCount,
+                personaName: result.personaName,
+                avatarUrl: result.avatarUrl,
+                profileUrl: result.profileUrl,
+                visibility: result.visibility,
+              }));
+              setSteamProfileError(
+                result.success
+                  ? ""
+                  : "Could not verify your Steam account.",
+              );
+
+              return result;
+            }}
+            onSyncLibrary={async () => {
+              const result = await steamApi.syncLibrary();
+
+              setSteamProfile((current) => ({
+                ...current,
+                connected: true,
+                gamesCount: result.gamesCount,
+                importedGamesCount: result.importedGamesCount,
+                lastSyncAt: result.lastSyncAt,
+              }));
+
+              return result;
+            }}
           />
           <BggIntegrationCard
             initialUsername={bggUsername}
@@ -335,12 +438,6 @@ export const UserProfilePage = () => {
               setBggUsername(username);
             }}
             onTestConnection={() => bggApi.testConnection()}
-            onSyncCollection={async () => {
-              console.log("sync collection");
-
-              // TODO:
-              // await accountApi.syncBggCollection();
-            }}
           />
 
           <ServiceCard
@@ -348,6 +445,11 @@ export const UserProfilePage = () => {
             description="Connect your BGA account."
           />
         </div>
+        {bggProfileError && (
+          <p role="alert" className="mt-4 text-sm text-red-400">
+            {bggProfileError}
+          </p>
+        )}
         {steamProfileError && (
           <p role="alert" className="mt-4 text-sm text-red-400">
             {steamProfileError}

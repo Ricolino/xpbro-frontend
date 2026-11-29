@@ -303,6 +303,11 @@ Backend contract expected by the frontend:
 
 - GET /steam/profile returns `steamId`, `configured`, `connected`,
   `gamesCount`, `importedGamesCount`, and nullable `lastSyncAt`.
+- `importedGamesCount` represents the total number of Steam library games
+  currently present in XPBRO, not only the number newly imported in one sync.
+- GET /steam/profile and GET /steam/connection-test may include
+  `personaName`, `avatarUrl`, `profileUrl`, and `visibility` to display Steam
+  account details after connection verification.
 - PUT /steam/steam-id accepts `{ "steamId": "<17-digit SteamID64>" }`.
 - GET /steam/connection-test returns `success`, `userExists`,
   `profileAccessible`, `apiReachable`, `gamesCount`, and
