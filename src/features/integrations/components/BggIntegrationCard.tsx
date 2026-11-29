@@ -52,6 +52,7 @@ export default function BggIntegrationCard({
 
   const [isTesting, setIsTesting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [error, setError] = useState("");
 
@@ -66,13 +67,39 @@ export default function BggIntegrationCard({
     importedGamesCount: initialImportedGamesCount,
   });
 
-  const [previousInitialUsername, setPreviousInitialUsername] =
-    useState(initialUsername);
+  const [previousInitialProfile, setPreviousInitialProfile] = useState({
+    username: initialUsername,
+    connected: initialConnected,
+    collectionCount: initialCollectionCount,
+    importedGamesCount: initialImportedGamesCount,
+    lastSyncAt,
+  });
 
-  if (initialUsername !== previousInitialUsername) {
-    setPreviousInitialUsername(initialUsername);
+  if (
+    previousInitialProfile.username !== initialUsername ||
+    previousInitialProfile.connected !== initialConnected ||
+    previousInitialProfile.collectionCount !== initialCollectionCount ||
+    previousInitialProfile.importedGamesCount !== initialImportedGamesCount ||
+    previousInitialProfile.lastSyncAt !== lastSyncAt
+  ) {
+    setPreviousInitialProfile({
+      username: initialUsername,
+      connected: initialConnected,
+      collectionCount: initialCollectionCount,
+      importedGamesCount: initialImportedGamesCount,
+      lastSyncAt,
+    });
     setUsername(initialUsername);
     setSavedUsername(initialUsername);
+    setLastSync(lastSyncAt);
+    setConnection({
+      success: initialConnected,
+      userExists: initialConnected,
+      collectionAccessible: initialConnected,
+      apiReachable: initialConnected,
+      collectionCount: initialCollectionCount,
+      importedGamesCount: initialImportedGamesCount,
+    });
   }
 
   const configured = savedUsername.trim().length > 0;
@@ -133,6 +160,7 @@ export default function BggIntegrationCard({
 
     try {
       setError("");
+      setIsSaving(true);
 
       await onSave?.(value);
 
@@ -148,6 +176,27 @@ export default function BggIntegrationCard({
       });
     } catch {
       setError("Could not save your BoardGameGeek username.");
+      return;
+    } finally {
+      setIsSaving(false);
+    }
+
+    if (!onTestConnection) {
+      return;
+    }
+
+    try {
+      setIsTesting(true);
+      const result = await onTestConnection(value);
+      setConnection(result);
+
+      if (!result.success) {
+        setError("Username saved, but connection verification failed.");
+      }
+    } catch {
+      setError("Username saved, but unable to verify your BGG account.");
+    } finally {
+      setIsTesting(false);
     }
   };
 
@@ -306,6 +355,7 @@ export default function BggIntegrationCard({
 
         <input
           value={username}
+          disabled={isSaving || isTesting}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="Enter your BoardGameGeek username"
           className="
@@ -326,7 +376,7 @@ export default function BggIntegrationCard({
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             onClick={handleSave}
-            disabled={!username.trim() || !hasChanges}
+            disabled={!username.trim() || !hasChanges || isSaving || isTesting}
             className="
               rounded-xl
               bg-gradient-to-r
@@ -341,12 +391,16 @@ export default function BggIntegrationCard({
               disabled:opacity-40
             "
           >
-            {configured ? "Change Username" : "Set Username"}
+            {isSaving
+              ? "Saving..."
+              : configured
+                ? "Change Username"
+                : "Set Username"}
           </button>
 
           <button
             onClick={handleTest}
-            disabled={!configured || hasChanges || isTesting}
+            disabled={!configured || hasChanges || isTesting || isSaving}
             className="
               flex items-center gap-2
               rounded-xl
@@ -375,7 +429,13 @@ export default function BggIntegrationCard({
 
           <button
             onClick={handleSync}
-            disabled={!connection.success || isSyncing || !onSyncCollection}
+            disabled={
+              !connection.success ||
+              isSyncing ||
+              isSaving ||
+              isTesting ||
+              !onSyncCollection
+            }
             className="
               flex items-center gap-2
               rounded-xl

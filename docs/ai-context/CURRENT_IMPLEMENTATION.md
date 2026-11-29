@@ -279,19 +279,17 @@ Implemented behavior:
 
 - GET /bgg/profile loads the configured username.
 - PUT /bgg/username saves a username.
-- GET /bgg/connection-test verifies the configured account.
+- GET /bgg/connection-test verifies the configured account and is called when
+  the profile page loads and after a username is saved.
 - The card displays configured, connected, and verification states.
 - The card displays BGG collection count and imported-game count.
-- The card displays a last-sync label.
+- Collection sync is unavailable until a backend sync endpoint is implemented.
 
 Not implemented:
 
 - Backend BoardGameGeek collection synchronization
-- Persistent initial connection/count state for BoardGameGeek
+- Persistent BGG sync status and timestamp
 - Board Game Arena integration
-
-The sync callback in UserProfilePage is currently a placeholder that logs
-the action and contains a commented TODO.
 
 ---
 

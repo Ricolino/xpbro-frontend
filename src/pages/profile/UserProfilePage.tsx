@@ -15,7 +15,12 @@ import {
 export const UserProfilePage = () => {
   const { user } = useAuth();
   const location = useLocation();
-  const [bggUsername, setBggUsername] = useState("");
+  const [bggProfile, setBggProfile] = useState({
+    username: "",
+    connected: false,
+    collectionCount: 0,
+    importedGamesCount: 0,
+  });
   const [bggProfileError, setBggProfileError] = useState("");
   const [steamProfile, setSteamProfile] = useState<SteamProfileResponse>({
     steamId: "",
@@ -38,9 +43,44 @@ export const UserProfilePage = () => {
       try {
         const profile = await bggApi.getProfile();
 
-        if (active) {
-          setBggUsername(profile.username);
-          setBggProfileError("");
+        if (!active) {
+          return;
+        }
+
+        setBggProfile({
+          username: profile.username,
+          connected: false,
+          collectionCount: 0,
+          importedGamesCount: 0,
+        });
+        setBggProfileError("");
+
+        if (!profile.configured) {
+          return;
+        }
+
+        try {
+          const connection = await bggApi.testConnection();
+
+          if (active) {
+            setBggProfile({
+              username: profile.username,
+              connected: connection.success,
+              collectionCount: connection.collectionCount,
+              importedGamesCount: connection.importedGamesCount,
+            });
+            setBggProfileError(
+              connection.success
+                ? ""
+                : "Could not verify your BoardGameGeek account.",
+            );
+          }
+        } catch {
+          if (active) {
+            setBggProfileError(
+              "Could not load your BoardGameGeek collection details.",
+            );
+          }
         }
       } catch {
         if (active) {
@@ -427,17 +467,39 @@ export const UserProfilePage = () => {
             }}
           />
           <BggIntegrationCard
-            initialUsername={bggUsername}
-            initialConnected={false}
-            initialCollectionCount={0}
-            initialImportedGamesCount={0}
+            initialUsername={bggProfile.username}
+            initialConnected={bggProfile.connected}
+            initialCollectionCount={bggProfile.collectionCount}
+            initialImportedGamesCount={bggProfile.importedGamesCount}
             lastSyncAt={null}
             onSave={async (username) => {
               await bggApi.saveUsername(username);
 
-              setBggUsername(username);
+              setBggProfile({
+                username,
+                connected: false,
+                collectionCount: 0,
+                importedGamesCount: 0,
+              });
+              setBggProfileError("");
             }}
-            onTestConnection={() => bggApi.testConnection()}
+            onTestConnection={async () => {
+              const result = await bggApi.testConnection();
+
+              setBggProfile((current) => ({
+                ...current,
+                connected: result.success,
+                collectionCount: result.collectionCount,
+                importedGamesCount: result.importedGamesCount,
+              }));
+              setBggProfileError(
+                result.success
+                  ? ""
+                  : "Could not verify your BoardGameGeek account.",
+              );
+
+              return result;
+            }}
           />
 
           <ServiceCard
