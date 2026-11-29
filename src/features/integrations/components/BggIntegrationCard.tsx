@@ -30,9 +30,7 @@ type Props = {
 
   onSave?: (username: string) => Promise<void>;
 
-  onTestConnection?: (
-    username: string
-  ) => Promise<BggConnectionResult>;
+  onTestConnection?: (username: string) => Promise<BggConnectionResult>;
 
   onSyncCollection?: () => Promise<void>;
 };
@@ -49,58 +47,47 @@ export default function BggIntegrationCard({
 }: Props) {
   const [username, setUsername] = useState(initialUsername);
 
-  const [savedUsername, setSavedUsername] =
-    useState(initialUsername);
+  const [savedUsername, setSavedUsername] = useState(initialUsername);
 
   const [isTesting, setIsTesting] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
 
   const [error, setError] = useState("");
 
-  const [lastSync, setLastSync] =
-    useState(lastSyncAt);
+  const [lastSync, setLastSync] = useState(lastSyncAt);
 
-  const [connection, setConnection] =
-    useState<BggConnectionResult>({
-      success: initialConnected,
-      userExists: initialConnected,
-      collectionAccessible: initialConnected,
-      apiReachable: initialConnected,
-      collectionCount:
-        initialCollectionCount,
-      importedGamesCount:
-        initialImportedGamesCount,
-    });
+  const [connection, setConnection] = useState<BggConnectionResult>({
+    success: initialConnected,
+    userExists: initialConnected,
+    collectionAccessible: initialConnected,
+    apiReachable: initialConnected,
+    collectionCount: initialCollectionCount,
+    importedGamesCount: initialImportedGamesCount,
+  });
 
-  const configured =
-    savedUsername.trim().length > 0;
+  const configured = savedUsername.trim().length > 0;
 
-  const hasChanges =
-    username.trim() !==
-    savedUsername.trim();
+  const hasChanges = username.trim() !== savedUsername.trim();
 
   const status = useMemo(() => {
     if (connection.success) {
       return {
         label: "Connected",
-        className:
-          "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+        className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
       };
     }
 
     if (configured) {
       return {
         label: "Configured",
-        className:
-          "border-amber-500/20 bg-amber-500/10 text-amber-400",
+        className: "border-amber-500/20 bg-amber-500/10 text-amber-400",
       };
     }
 
     return {
       label: "Not Configured",
-      className:
-        "border-slate-700 bg-slate-800/80 text-slate-400",
-      };
+      className: "border-slate-700 bg-slate-800/80 text-slate-400",
+    };
   }, [configured, connection.success]);
 
   const lastSyncLabel = useMemo(() => {
@@ -134,9 +121,7 @@ export default function BggIntegrationCard({
         importedGamesCount: 0,
       });
     } catch {
-      setError(
-        "Could not save your BoardGameGeek username."
-      );
+      setError("Could not save your BoardGameGeek username.");
     }
   };
 
@@ -147,10 +132,7 @@ export default function BggIntegrationCard({
       setError("");
       setIsTesting(true);
 
-      const result =
-        await onTestConnection?.(
-          savedUsername
-        );
+      const result = await onTestConnection?.(savedUsername);
 
       if (!result) {
         throw new Error();
@@ -159,14 +141,10 @@ export default function BggIntegrationCard({
       setConnection(result);
 
       if (!result.success) {
-        setError(
-          "Connection verification failed."
-        );
+        setError("Connection verification failed.");
       }
     } catch {
-      setError(
-        "Unable to verify your account."
-      );
+      setError("Unable to verify your account.");
     } finally {
       setIsTesting(false);
     }
@@ -178,9 +156,7 @@ export default function BggIntegrationCard({
 
       await onSyncCollection?.();
 
-      setLastSync(
-        new Date().toISOString()
-      );
+      setLastSync(new Date().toISOString());
     } finally {
       setIsSyncing(false);
     }
@@ -194,9 +170,7 @@ export default function BggIntegrationCard({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-blue-600 shadow-lg shadow-violet-500/20">
-              <span className="font-bold text-white">
-                BGG
-              </span>
+              <span className="font-bold text-white">BGG</span>
             </div>
 
             <div>
@@ -205,8 +179,7 @@ export default function BggIntegrationCard({
               </h3>
 
               <p className="mt-1 text-sm text-slate-400">
-                Connect and sync your game
-                collection.
+                Connect and sync your game collection.
               </p>
 
               {configured && (
@@ -245,13 +218,10 @@ export default function BggIntegrationCard({
             </div>
 
             <div className="mt-2 text-2xl font-bold text-white">
-              {connection.collectionCount ??
-                0}
+              {connection.collectionCount ?? 0}
             </div>
 
-            <div className="text-sm text-slate-500">
-              Games Found
-            </div>
+            <div className="text-sm text-slate-500">Games Found</div>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
@@ -263,13 +233,10 @@ export default function BggIntegrationCard({
             </div>
 
             <div className="mt-2 text-2xl font-bold text-white">
-              {connection.importedGamesCount ??
-                0}
+              {connection.importedGamesCount ?? 0}
             </div>
 
-            <div className="text-sm text-slate-500">
-              Imported Games
-            </div>
+            <div className="text-sm text-slate-500">Imported Games</div>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-4">
@@ -284,9 +251,7 @@ export default function BggIntegrationCard({
               Up To Date
             </div>
 
-            <div className="text-sm text-slate-500">
-              Last sync successful
-            </div>
+            <div className="text-sm text-slate-500">Last sync successful</div>
           </div>
         </div>
       )}
@@ -300,9 +265,7 @@ export default function BggIntegrationCard({
 
         <input
           value={username}
-          onChange={(e) =>
-            setUsername(e.target.value)
-          }
+          onChange={(e) => setUsername(e.target.value)}
           placeholder="Enter your BoardGameGeek username"
           className="
             w-full rounded-xl
@@ -322,10 +285,7 @@ export default function BggIntegrationCard({
         <div className="mt-4 flex flex-wrap gap-3">
           <button
             onClick={handleSave}
-            disabled={
-              !username.trim() ||
-              !hasChanges
-            }
+            disabled={!username.trim() || !hasChanges}
             className="
               rounded-xl
               bg-gradient-to-r
@@ -340,18 +300,12 @@ export default function BggIntegrationCard({
               disabled:opacity-40
             "
           >
-            {configured
-              ? "Change Username"
-              : "Set Username"}
+            {configured ? "Change Username" : "Set Username"}
           </button>
 
           <button
             onClick={handleTest}
-            disabled={
-              !configured ||
-              hasChanges ||
-              isTesting
-            }
+            disabled={!configured || hasChanges || isTesting}
             className="
               flex items-center gap-2
               rounded-xl
@@ -367,10 +321,7 @@ export default function BggIntegrationCard({
           >
             {isTesting ? (
               <>
-                <Loader2
-                  size={16}
-                  className="animate-spin"
-                />
+                <Loader2 size={16} className="animate-spin" />
                 Testing...
               </>
             ) : (
@@ -383,10 +334,7 @@ export default function BggIntegrationCard({
 
           <button
             onClick={handleSync}
-            disabled={
-              !connection.success ||
-              isSyncing
-            }
+            disabled={!connection.success || isSyncing}
             className="
               flex items-center gap-2
               rounded-xl
@@ -402,10 +350,7 @@ export default function BggIntegrationCard({
           >
             {isSyncing ? (
               <>
-                <Loader2
-                  size={16}
-                  className="animate-spin"
-                />
+                <Loader2 size={16} className="animate-spin" />
                 Syncing...
               </>
             ) : (
@@ -417,8 +362,7 @@ export default function BggIntegrationCard({
           </button>
         </div>
 
-        {(configured ||
-          connection.success) && (
+        {(configured || connection.success) && (
           <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/40 p-4">
             <div className="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
               Verification
@@ -427,23 +371,17 @@ export default function BggIntegrationCard({
             <div className="space-y-3">
               <VerificationItem
                 label="User Exists"
-                success={
-                  connection.userExists
-                }
+                success={connection.userExists}
               />
 
               <VerificationItem
                 label="Collection Accessible"
-                success={
-                  connection.collectionAccessible
-                }
+                success={connection.collectionAccessible}
               />
 
               <VerificationItem
                 label="API Reachable"
-                success={
-                  connection.apiReachable
-                }
+                success={connection.apiReachable}
               />
             </div>
           </div>
@@ -452,8 +390,7 @@ export default function BggIntegrationCard({
         {connection.success && (
           <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-400">
             <CheckCircle2 size={18} />
-            BoardGameGeek verified and
-            ready for sync.
+            BoardGameGeek verified and ready for sync.
           </div>
         )}
 
@@ -477,15 +414,10 @@ function VerificationItem({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-sm text-slate-300">
-        {label}
-      </span>
+      <span className="text-sm text-slate-300">{label}</span>
 
       {success ? (
-        <CheckCircle2
-          size={18}
-          className="text-emerald-400"
-        />
+        <CheckCircle2 size={18} className="text-emerald-400" />
       ) : (
         <div className="h-2.5 w-2.5 rounded-full bg-slate-600" />
       )}

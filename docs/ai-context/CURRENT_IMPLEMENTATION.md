@@ -1,0 +1,389 @@
+# XPBRO FRONTEND — CURRENT IMPLEMENTATION
+
+Version: 4.0
+
+This document describes the functionality documented
+as implemented in XPBRO frontend.
+
+Verify the actual source code before relying on this document.
+
+---
+
+# 1. Application
+
+Implemented application files:
+
+- query-client.ts
+- providers.tsx
+- router.tsx
+- App.tsx
+- main.tsx
+
+---
+
+# 2. API Modules
+
+Implemented:
+
+- axios.ts
+- auth.api.ts
+- account.api.ts
+- users.api.ts
+- BggApi.ts under src/features/integrations/api
+
+---
+
+# 3. Authentication
+
+Implemented:
+
+- AuthContext.tsx
+- ProtectedRoute.tsx
+- AdminRoute.tsx
+
+Authentication features:
+
+- Login
+- Registration
+- Logout
+- Google OAuth
+- Refresh token bootstrap
+- Automatic JWT refresh
+
+Security architecture:
+
+Access Token
+→ Memory only
+
+Refresh Token
+→ HttpOnly Cookie
+
+---
+
+# 4. Authentication Pages
+
+Implemented:
+
+- LoginPage
+- RegisterPage
+- GoogleCallbackPage
+
+## LoginPage
+
+- Email login
+- Password login
+- Google login
+
+## RegisterPage
+
+- Registration
+- Password confirmation
+
+## GoogleCallbackPage
+
+- Token handling
+- Context authentication
+- Redirect
+
+---
+
+# 5. Protected Pages
+
+Implemented:
+
+- DashboardPage
+- ProfilePage
+
+## DashboardPage
+
+- Current user display
+- Logout
+
+## ProfilePage
+
+The profile page is implemented as a read-oriented account screen:
+
+- Display current user profile details
+- Display account and security placeholders
+- Load and display the configured BoardGameGeek username
+- Save and test the configured BoardGameGeek username
+- Display BoardGameGeek connection verification and collection counts
+
+Profile editing, password changes, profile pictures, active sessions,
+and password-management controls are not implemented on this page.
+
+The profile picture and security controls are disabled "Coming Soon"
+elements.
+
+---
+
+# 6. Administration
+
+Implemented:
+
+- AdminUsersPage
+
+User administration features:
+
+- User listing
+- Enable user
+- Disable user
+- Delete user
+- Assign role
+- Remove role
+- Reset password
+
+---
+
+# 7. Hooks
+
+## Authentication
+
+- useCurrentUser
+- useLogin
+- useLogout
+
+## Users
+
+- useUsers
+- useEnableUser
+- useDisableUser
+- useDeleteUser
+- useAssignRole
+- useRemoveRole
+- useResetUserPassword
+
+Business logic belongs in hooks.
+
+---
+
+# 8. Components
+
+## Common
+
+### ConfirmDialog
+
+Reusable confirmation modal.
+
+Used for destructive actions.
+
+## Layout
+
+### AppLayout
+
+Shared authenticated application shell.
+
+Responsibilities:
+
+- Navigation
+- User information
+- Logout
+- Main content
+
+## Users
+
+### UserTable
+
+Displays:
+
+- Email
+- Names
+- Roles
+- Active state
+
+Actions:
+
+- Enable
+- Disable
+- Roles
+- Reset password
+- Delete
+
+### UserRolesModal
+
+Responsibilities:
+
+- Assign role
+- Remove role
+
+Supported roles documented:
+
+- Admin
+- Manager
+- User
+
+### ResetPasswordModal
+
+Responsibilities:
+
+- Set temporary password
+- Validation
+- Execute reset action
+
+---
+
+# 9. Admin User Flow
+
+User Action
+→ Custom Hook
+→ API Layer
+→ Backend
+→ invalidateQueries(['users'])
+→ UI Refresh
+
+---
+
+# 10. Profile Module
+
+Implemented:
+
+- Display current user
+- Display account information
+- BoardGameGeek username loading and saving
+- BoardGameGeek connection testing
+
+Not implemented on the profile page:
+
+- Edit profile
+- Change password
+- Profile picture upload
+- Active session management
+
+---
+
+# 11. Responsive Standards
+
+Every page must:
+
+- Work at 320px width
+- Work on tablets
+- Work on desktop
+
+Forms:
+
+- Mobile-first
+- Progressive enhancement
+
+Tables:
+
+- Horizontal scrolling only inside table wrappers
+
+# 11A. BoardGameGeek Integration
+
+The profile page includes the BoardGameGeek integration card.
+
+Implemented behavior:
+
+- GET /bgg/profile loads the configured username.
+- PUT /bgg/username saves a username.
+- GET /bgg/connection-test verifies the configured account.
+- The card displays configured, connected, and verification states.
+- The card displays BGG collection count and imported-game count.
+- The card displays a last-sync label.
+
+Not implemented:
+
+- Backend collection synchronization
+- Persistent initial connection/count state from the backend
+- Steam integration
+- Board Game Arena integration
+
+The sync callback in UserProfilePage is currently a placeholder that logs
+the action and contains a commented TODO.
+
+---
+
+# 12. Planned Common Components
+
+These components are implemented:
+
+- Loading.tsx
+- ErrorMessage.tsx
+- EmptyState.tsx
+
+---
+
+# 13. Planned Layout Components
+
+The actual layout components are:
+
+- AppLayout.tsx
+- Header.tsx
+- Footer.tsx
+- PublicLayout.tsx
+
+There is no Sidebar.tsx.
+
+---
+
+# 14. Planned Authentication Pages
+
+- ForgotPasswordPage
+- ResetPasswordPage
+- VerifyEmailPage
+
+---
+
+# 15. Planned Account Pages
+
+- SessionsPage
+- ActiveDevicesPage
+
+---
+
+# 16. Planned Administration Pages
+
+- AuditLogsPage
+
+---
+
+# 17. Implementation Status
+
+## Phase 1
+
+Documented complete:
+
+- Core authentication
+- User administration
+
+## Phase 2
+
+Planned:
+
+- Sessions
+- Password recovery
+- Email verification
+
+## Phase 3
+
+Planned:
+
+- Audit logs
+- Notifications
+- shadcn/ui
+
+## Phase 4
+
+Planned:
+
+- Dark mode
+- Localization
+- Advanced dashboard
+
+---
+
+# 18. Important Instructions for AI
+
+Before creating any functionality:
+
+1. Check whether it already exists.
+2. Inspect actual source code.
+3. Reuse existing hooks and API modules.
+4. Reuse existing UI components.
+5. Avoid duplicate implementations.
+6. Verify the backend API contract.
+7. Update this document when implementation status changes.
+
+Documentation is not proof that code exists.
+
+The actual codebase is the source of truth.

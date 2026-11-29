@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  BadgeCheck,
-  Mail,
-  Shield
-} from "lucide-react";
+import { BadgeCheck, Mail, Shield } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthContext";
 
@@ -12,23 +8,21 @@ import { bggApi } from "@/features/integrations/api/BggApi";
 
 export const UserProfilePage = () => {
   const { user } = useAuth();
-  const [bggUsername, setBggUsername] =
-    useState("");
+  const [bggUsername, setBggUsername] = useState("");
 
   if (!user) {
     return null;
   }
 
- useEffect(() => {
-  const loadBgg = async () => {
-    const profile =
-      await bggApi.getProfile();
+  useEffect(() => {
+    const loadBgg = async () => {
+      const profile = await bggApi.getProfile();
 
-    setBggUsername(profile.username);
-  };
+      setBggUsername(profile.username);
+    };
 
-  loadBgg();
-}, []);
+    loadBgg();
+  }, []);
 
   const initials = (
     user.firstName?.[0] ??
@@ -106,8 +100,7 @@ export const UserProfilePage = () => {
             </h1>
 
             <p className="mt-2 text-slate-400">
-              Manage your account and connected
-              services.
+              Manage your account and connected services.
             </p>
           </div>
         </div>
@@ -187,44 +180,22 @@ export const UserProfilePage = () => {
           </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <InfoCard
-              label="First Name"
-              value={user.firstName}
-            />
+            <InfoCard label="First Name" value={user.firstName} />
 
-            <InfoCard
-              label="Last Name"
-              value={user.lastName}
-            />
+            <InfoCard label="Last Name" value={user.lastName} />
 
-            <InfoCard
-              label="Email"
-              value={user.email}
-            />
+            <InfoCard label="Email" value={user.email} />
 
             <InfoCard
               label="Email Confirmed"
-              value={
-                user.emailConfirmed
-                  ? "Yes"
-                  : "No"
-              }
+              value={user.emailConfirmed ? "Yes" : "No"}
             />
 
-            <InfoCard
-              label="Account Type"
-              value="Standard"
-            />
+            <InfoCard label="Account Type" value="Standard" />
 
-            <InfoCard
-              label="Login Method"
-              value="Username / Password"
-            />
+            <InfoCard label="Login Method" value="Username / Password" />
 
-            <InfoCard
-              label="Roles"
-              value={user.roles.join(", ")}
-            />
+            <InfoCard label="Roles" value={user.roles.join(", ")} />
 
             <div
               className="
@@ -235,13 +206,9 @@ export const UserProfilePage = () => {
                 p-4
               "
             >
-              <div className="mb-1 text-sm text-slate-500">
-                User ID
-              </div>
+              <div className="mb-1 text-sm text-slate-500">User ID</div>
 
-              <div className="break-all font-medium text-white">
-                {user.id}
-              </div>
+              <div className="break-all font-medium text-white">{user.id}</div>
             </div>
           </div>
         </div>
@@ -262,9 +229,7 @@ export const UserProfilePage = () => {
         <div className="mb-6 flex items-center gap-3">
           <Shield className="h-5 w-5 text-indigo-400" />
 
-          <h2 className="text-lg font-semibold text-white">
-            Security
-          </h2>
+          <h2 className="text-lg font-semibold text-white">Security</h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -307,29 +272,24 @@ export const UserProfilePage = () => {
           />
 
           <BggIntegrationCard
-  initialUsername={bggUsername}
-  initialConnected={false}
-  initialCollectionCount={0}
-  initialImportedGamesCount={0}
-  lastSyncAt={null}
-  onSave={async (username) => {
-    await bggApi.saveUsername(
-      username
-    );
+            initialUsername={bggUsername}
+            initialConnected={false}
+            initialCollectionCount={0}
+            initialImportedGamesCount={0}
+            lastSyncAt={null}
+            onSave={async (username) => {
+              await bggApi.saveUsername(username);
 
-    setBggUsername(username);
-  }}
-  onTestConnection={() =>
-    bggApi.testConnection()
-  }
+              setBggUsername(username);
+            }}
+            onTestConnection={() => bggApi.testConnection()}
+            onSyncCollection={async () => {
+              console.log("sync collection");
 
-  onSyncCollection={async () => {
-    console.log("sync collection");
-
-    // TODO:
-    // await accountApi.syncBggCollection();
-  }}
-/>
+              // TODO:
+              // await accountApi.syncBggCollection();
+            }}
+          />
 
           <ServiceCard
             title="Board Game Arena"
@@ -388,10 +348,7 @@ type InfoCardProps = {
   value: string;
 };
 
-const InfoCard = ({
-  label,
-  value,
-}: InfoCardProps) => (
+const InfoCard = ({ label, value }: InfoCardProps) => (
   <div
     className="
       rounded-xl
@@ -401,13 +358,9 @@ const InfoCard = ({
       p-4
     "
   >
-    <div className="mb-1 text-sm text-slate-500">
-      {label}
-    </div>
+    <div className="mb-1 text-sm text-slate-500">{label}</div>
 
-    <div className="font-medium text-white">
-      {value}
-    </div>
+    <div className="font-medium text-white">{value}</div>
   </div>
 );
 
@@ -416,10 +369,7 @@ type FeatureCardProps = {
   description: string;
 };
 
-const FeatureCard = ({
-  title,
-  description,
-}: FeatureCardProps) => (
+const FeatureCard = ({ title, description }: FeatureCardProps) => (
   <div
     className="
       rounded-xl
@@ -429,13 +379,9 @@ const FeatureCard = ({
       p-5
     "
   >
-    <h3 className="font-medium text-white">
-      {title}
-    </h3>
+    <h3 className="font-medium text-white">{title}</h3>
 
-    <p className="mt-2 text-sm text-slate-400">
-      {description}
-    </p>
+    <p className="mt-2 text-sm text-slate-400">{description}</p>
 
     <button
       type="button"
@@ -461,10 +407,7 @@ type ServiceCardProps = {
   description: string;
 };
 
-const ServiceCard = ({
-  title,
-  description,
-}: ServiceCardProps) => (
+const ServiceCard = ({ title, description }: ServiceCardProps) => (
   <div
     className="
       rounded-xl
@@ -474,12 +417,8 @@ const ServiceCard = ({
       p-5
     "
   >
-    <h3 className="font-medium text-white">
-      {title}
-    </h3>
+    <h3 className="font-medium text-white">{title}</h3>
 
-    <p className="mt-2 text-sm text-slate-400">
-      {description}
-    </p>
+    <p className="mt-2 text-sm text-slate-400">{description}</p>
   </div>
 );

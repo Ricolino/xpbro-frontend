@@ -16,27 +16,21 @@ export type TestBggConnectionResponse = {
 
 export const bggApi = {
   async getProfile(): Promise<BggProfileResponse> {
-    const response =
-      await api.get<BggProfileResponse>(
-        "/bgg/profile"
-      );
+    const response = await api.get<BggProfileResponse>("/bgg/profile");
 
     return response.data;
   },
 
-  async saveUsername(
-    username: string
-  ): Promise<void> {
+  async saveUsername(username: string): Promise<void> {
     await api.put("/bgg/username", {
       username,
     });
   },
 
   async testConnection(): Promise<TestBggConnectionResponse> {
-    const response =
-      await api.get<TestBggConnectionResponse>(
-        "/bgg/connection-test"
-      );
+    const response = await api.get<TestBggConnectionResponse>(
+      "/bgg/connection-test",
+    );
 
     return response.data;
   },
