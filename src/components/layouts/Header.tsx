@@ -144,20 +144,31 @@ export const Header = () => {
                 My Profile Preview
               </Link>
 
-              {/*{isSquadAdmin && (*/}
-              <Link
-                to="/squadAdmin"
+              <span
+                aria-disabled="true"
                 className="
-                    text-sm
-                    font-medium
-                  text-slate-400
-                  transition-colors
-                  hover:text-white
+                  cursor-not-allowed
+                  text-sm
+                  font-medium
+                  text-slate-500
+                  opacity-60
                 "
               >
-                Admin Squad Preview
-              </Link>
-              {/*)}*/}
+                Admin Squad — Coming Soon
+              </span>
+
+              <span
+                aria-disabled="true"
+                className="
+                  cursor-not-allowed
+                  text-sm
+                  font-medium
+                  text-slate-500
+                  opacity-60
+                "
+              >
+                News — Coming Soon
+              </span>
 
               {isAdmin && (
                 <Link
@@ -334,6 +345,34 @@ export const Header = () => {
                     My Profile Preview
                   </Link>
 
+                  <span
+                    aria-disabled="true"
+                    className="
+                      block
+                      cursor-not-allowed
+                      px-4
+                      py-3
+                      text-slate-500
+                      opacity-60
+                    "
+                  >
+                    Admin Squad — Coming Soon
+                  </span>
+
+                  <span
+                    aria-disabled="true"
+                    className="
+                      block
+                      cursor-not-allowed
+                      px-4
+                      py-3
+                      text-slate-500
+                      opacity-60
+                    "
+                  >
+                    News — Coming Soon
+                  </span>
+
                   {isAdmin && (
                     <Link
                       to="/administration/users"
@@ -434,6 +473,20 @@ export const Header = () => {
               >
                 My Profile Preview
               </Link>
+
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed py-3 text-slate-500 opacity-60"
+              >
+                Admin Squad — Coming Soon
+              </span>
+
+              <span
+                aria-disabled="true"
+                className="cursor-not-allowed py-3 text-slate-500 opacity-60"
+              >
+                News — Coming Soon
+              </span>
 
               {isAdmin && (
                 <Link
