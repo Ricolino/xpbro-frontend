@@ -2,79 +2,46 @@ import { useEffect, useRef, useState } from "react";
 
 import { Link } from "react-router-dom";
 
-import {
-  Menu,
-  Trophy,
-  User,
-  X,
-} from "lucide-react";
+import { Menu, Trophy, User, X } from "lucide-react";
 
 import { useAuth } from "@/auth/AuthContext";
 
 export const Header = () => {
-  const {
-    user,
-    isAuthenticated,
-    logout,
-  } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] =
-    useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const menuRef =
-    useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const isAdmin =
-    user?.roles.includes("Admin") ?? false;
+  const isAdmin = user?.roles.includes("Admin") ?? false;
 
   useEffect(() => {
-    const handleClickOutside = (
-      event: MouseEvent
-    ) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(
-          event.target as Node
-        )
-      ) {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside
-    );
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      );
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
   useEffect(() => {
-    const handleEscape = (
-      event: KeyboardEvent
-    ) => {
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
 
-    document.addEventListener(
-      "keydown",
-      handleEscape
-    );
+    document.addEventListener("keydown", handleEscape);
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleEscape
-      );
+      document.removeEventListener("keydown", handleEscape);
     };
   }, []);
 
@@ -126,10 +93,7 @@ export const Header = () => {
               shadow-indigo-500/20
             "
           >
-            <Trophy
-              size={20}
-              className="text-white"
-            />
+            <Trophy size={20} className="text-white" />
           </div>
 
           <span
@@ -146,9 +110,7 @@ export const Header = () => {
             "
           >
             XPBRO
-            <span className="text-indigo-500">
-              .
-            </span>
+            <span className="text-indigo-500">.</span>
           </span>
         </Link>
 
@@ -179,20 +141,20 @@ export const Header = () => {
                   hover:text-white
                 "
               >
-                Profile Preview
+                My Profile Preview
               </Link>
 
               {/*{isSquadAdmin && (*/}
-                <Link
-                  to="/squadAdmin"
-                  className="
+              <Link
+                to="/squadAdmin"
+                className="
                     text-sm
                     font-medium
                   text-slate-400
                   transition-colors
                   hover:text-white
                 "
-                >
+              >
                 Admin Squad Preview
               </Link>
               {/*)}*/}
@@ -220,11 +182,7 @@ export const Header = () => {
           {/* Mobile Menu Button */}
           <button
             type="button"
-            onClick={() =>
-              setMobileMenuOpen(
-                (current) => !current
-              )
-            }
+            onClick={() => setMobileMenuOpen((current) => !current)}
             className="
               flex
               h-10
@@ -243,28 +201,17 @@ export const Header = () => {
               md:hidden
             "
           >
-            {mobileMenuOpen ? (
-              <X size={20} />
-            ) : (
-              <Menu size={20} />
-            )}
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
           {/* Desktop User Menu */}
-          <div
-            ref={menuRef}
-            className="relative hidden md:block"
-          >
+          <div ref={menuRef} className="relative hidden md:block">
             <button
               type="button"
               aria-haspopup="true"
               aria-expanded={menuOpen}
               aria-label="User menu"
-              onClick={() =>
-                setMenuOpen(
-                  (current) => !current
-                )
-              }
+              onClick={() => setMenuOpen((current) => !current)}
               className="
                 flex
                 h-10
@@ -351,13 +298,10 @@ export const Header = () => {
                 <>
                   <div className="border-b border-slate-800 p-4">
                     <div className="font-semibold text-white">
-                      {user?.firstName}{" "}
-                      {user?.lastName}
+                      {user?.firstName} {user?.lastName}
                     </div>
 
-                    <div className="text-sm text-slate-400">
-                      {user?.email}
-                    </div>
+                    <div className="text-sm text-slate-400">{user?.email}</div>
                   </div>
 
                   <Link
@@ -387,7 +331,7 @@ export const Header = () => {
                       hover:text-white
                     "
                   >
-                    Profile Preview
+                    My Profile Preview
                   </Link>
 
                   {isAdmin && (
@@ -441,11 +385,7 @@ export const Header = () => {
           transition-all
           duration-300
 
-          ${
-            mobileMenuOpen
-              ? "max-h-96 opacity-100"
-              : "max-h-0 opacity-0"
-          }
+          ${mobileMenuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"}
         `}
       >
         <div className="flex flex-col px-4 py-4">
@@ -473,13 +413,10 @@ export const Header = () => {
             <>
               <div className="mb-4 border-b border-slate-800 pb-4">
                 <div className="font-semibold text-white">
-                  {user?.firstName}{" "}
-                  {user?.lastName}
+                  {user?.firstName} {user?.lastName}
                 </div>
 
-                <div className="text-sm text-slate-400">
-                  {user?.email}
-                </div>
+                <div className="text-sm text-slate-400">{user?.email}</div>
               </div>
 
               <Link
@@ -495,7 +432,7 @@ export const Header = () => {
                 onClick={closeMobileMenu}
                 className="py-3 text-slate-300"
               >
-                Profile Preview
+                My Profile Preview
               </Link>
 
               {isAdmin && (
