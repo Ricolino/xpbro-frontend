@@ -108,6 +108,9 @@ The profile page is implemented as a read-oriented account screen:
 - Load and display the configured BoardGameGeek username
 - Save and test the configured BoardGameGeek username
 - Display BoardGameGeek connection verification and collection counts
+- Load and display Steam integration settings
+- Save and test a SteamID64
+- Synchronize and display Steam library counts
 
 Profile editing, password changes, profile pictures, active sessions,
 and password-management controls are not implemented on this page.
@@ -283,13 +286,31 @@ Implemented behavior:
 
 Not implemented:
 
-- Backend collection synchronization
-- Persistent initial connection/count state from the backend
-- Steam integration
+- Backend BoardGameGeek collection synchronization
+- Persistent initial connection/count state for BoardGameGeek
 - Board Game Arena integration
 
 The sync callback in UserProfilePage is currently a placeholder that logs
 the action and contains a commented TODO.
+
+---
+
+# 11B. Steam Integration
+
+The profile page includes a Steam integration card.
+
+Backend contract expected by the frontend:
+
+- GET /steam/profile returns `steamId`, `configured`, `connected`,
+  `gamesCount`, `importedGamesCount`, and nullable `lastSyncAt`.
+- PUT /steam/steam-id accepts `{ "steamId": "<17-digit SteamID64>" }`.
+- GET /steam/connection-test returns `success`, `userExists`,
+  `profileAccessible`, `apiReachable`, `gamesCount`, and
+  `importedGamesCount`.
+- POST /steam/sync returns `gamesCount`, `importedGamesCount`, and
+  `lastSyncAt`.
+
+The Steam backend endpoints are not implemented in this frontend repository.
 
 ---
 

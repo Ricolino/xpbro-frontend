@@ -5,10 +5,24 @@ import { useAuth } from "@/auth/AuthContext";
 
 import BggIntegrationCard from "@/features/integrations/components/BggIntegrationCard";
 import { bggApi } from "@/features/integrations/api/BggApi";
+import SteamIntegrationCard from "@/features/integrations/components/SteamIntegrationCard";
+import {
+  steamApi,
+  type SteamProfileResponse,
+} from "@/features/integrations/api/SteamApi";
 
 export const UserProfilePage = () => {
   const { user } = useAuth();
   const [bggUsername, setBggUsername] = useState("");
+  const [steamProfile, setSteamProfile] = useState<SteamProfileResponse>({
+    steamId: "",
+    configured: false,
+    connected: false,
+    gamesCount: 0,
+    importedGamesCount: 0,
+    lastSyncAt: null,
+  });
+  const [steamProfileError, setSteamProfileError] = useState("");
 
   useEffect(() => {
     if (!user) {
@@ -22,6 +36,23 @@ export const UserProfilePage = () => {
     };
 
     void loadBgg();
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    const loadSteamProfile = async () => {
+      try {
+        setSteamProfile(await steamApi.getProfile());
+        setSteamProfileError("");
+      } catch {
+        setSteamProfileError("Could not load your Steam integration settings.");
+      }
+    };
+
+    void loadSteamProfile();
   }, [user]);
 
   if (!user) {
@@ -270,10 +301,33 @@ export const UserProfilePage = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <ServiceCard
-            title="Steam"
-            description="Connect your Steam account."
+          <SteamIntegrationCard
+            initialSteamId={steamProfile.steamId}
+            initialConnected={steamProfile.connected}
+            initialGamesCount={steamProfile.gamesCount}
+            initialImportedGamesCount={steamProfile.importedGamesCount}
+            lastSyncAt={steamProfile.lastSyncAt}
+            onSave={async (steamId) => {
+              await steamApi.saveSteamId(steamId);
+
+              setSteamProfile((current) => ({
+                ...current,
+                steamId,
+                configured: true,
+                connected: false,
+                gamesCount: 0,
+                importedGamesCount: 0,
+                lastSyncAt: null,
+              }));
+            }}
+            onTestConnection={() => steamApi.testConnection()}
+            onSyncLibrary={() => steamApi.syncLibrary()}
           />
+          {steamProfileError && (
+            <p role="alert" className="text-sm text-red-400 md:col-span-3">
+              {steamProfileError}
+            </p>
+          )}
 
           <BggIntegrationCard
             initialUsername={bggUsername}
