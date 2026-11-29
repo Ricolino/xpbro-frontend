@@ -10,19 +10,23 @@ export const UserProfilePage = () => {
   const { user } = useAuth();
   const [bggUsername, setBggUsername] = useState("");
 
-  if (!user) {
-    return null;
-  }
-
   useEffect(() => {
+    if (!user) {
+      return;
+    }
+
     const loadBgg = async () => {
       const profile = await bggApi.getProfile();
 
       setBggUsername(profile.username);
     };
 
-    loadBgg();
-  }, []);
+    void loadBgg();
+  }, [user]);
+
+  if (!user) {
+    return null;
+  }
 
   const initials = (
     user.firstName?.[0] ??

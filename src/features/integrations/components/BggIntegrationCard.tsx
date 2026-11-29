@@ -8,6 +8,7 @@ import {
   Link2,
   Loader2,
   RefreshCw,
+  XCircle,
 } from "lucide-react";
 
 export type BggConnectionResult = {
@@ -64,6 +65,15 @@ export default function BggIntegrationCard({
     collectionCount: initialCollectionCount,
     importedGamesCount: initialImportedGamesCount,
   });
+
+  const [previousInitialUsername, setPreviousInitialUsername] =
+    useState(initialUsername);
+
+  if (initialUsername !== previousInitialUsername) {
+    setPreviousInitialUsername(initialUsername);
+    setUsername(initialUsername);
+    setSavedUsername(initialUsername);
+  }
 
   const configured = savedUsername.trim().length > 0;
 
@@ -419,7 +429,7 @@ function VerificationItem({
       {success ? (
         <CheckCircle2 size={18} className="text-emerald-400" />
       ) : (
-        <div className="h-2.5 w-2.5 rounded-full bg-slate-600" />
+        <XCircle size={18} className="text-red-400" />
       )}
     </div>
   );
