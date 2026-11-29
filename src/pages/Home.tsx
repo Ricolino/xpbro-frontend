@@ -19,10 +19,12 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <Loading
-        title="Checking session"
-        message="Loading your XPBRO home page."
-      />
+      <div className="flex w-full flex-1 items-center justify-center">
+        <Loading
+          title="Checking session"
+          message="Loading your XPBRO home page."
+        />
+      </div>
     );
   }
 
@@ -31,7 +33,7 @@ export default function Home() {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#0a0c10] font-sans text-slate-100 selection:bg-indigo-500 selection:text-white">
+    <div className="relative min-h-screen w-full bg-[#0a0c10] font-sans text-slate-100 selection:bg-indigo-500 selection:text-white">
       
       {/* Background ambient lighting / glow effects */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-indigo-600/10 blur-[140px] rounded-full pointer-events-none" />
@@ -40,8 +42,20 @@ export default function Home() {
 
       {/* Hero Section */}
       <header className="relative z-10 max-w-5xl mx-auto px-6 pt-12 pb-20 text-center">
-        <div className="mb-8 flex justify-end text-left">
-          <HomeLoginPanel />
+        <div className="relative isolate left-1/2 mb-8 flex min-h-[300px] w-screen -translate-x-1/2 items-start justify-center overflow-hidden px-4 py-5 sm:min-h-[340px] sm:justify-end sm:px-6 sm:py-8">
+          <img
+            src="/images/xpbro-home-hero.svg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#0a0c10]/10 via-[#0a0c10]/20 to-[#0a0c10]/70"
+          />
+          <div className="flex w-full max-w-5xl justify-center sm:justify-end">
+            <HomeLoginPanel />
+          </div>
         </div>
         
         {/* Coming Soon Badge */}
