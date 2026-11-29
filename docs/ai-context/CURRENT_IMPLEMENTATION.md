@@ -68,6 +68,12 @@ Implemented:
 - RegisterPage
 - GoogleCallbackPage
 
+## Public Home
+
+- Shows a compact sign-in panel for unauthenticated visitors.
+- Redirects authenticated visitors to the dashboard after startup
+  authentication completes.
+
 ## LoginPage
 
 - Email login

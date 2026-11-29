@@ -1,4 +1,4 @@
-//import { Link } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 
 import { 
   Rocket, 
@@ -10,10 +10,28 @@ import {
   Activity
 } from 'lucide-react';
 
+import { useAuth } from "@/auth/AuthContext";
+import { HomeLoginPanel } from "@/components/auth/HomeLoginPanel";
+import { Loading } from "@/components/common/Loading";
+
 export default function Home() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <Loading
+        title="Checking session"
+        message="Loading your XPBRO home page."
+      />
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   return (
-    <div className="min-h-screen bg-[#0a0c10] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white relative overflow-hidden">
+    <div className="relative min-h-screen w-full overflow-hidden bg-[#0a0c10] font-sans text-slate-100 selection:bg-indigo-500 selection:text-white">
       
       {/* Background ambient lighting / glow effects */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-indigo-600/10 blur-[140px] rounded-full pointer-events-none" />
@@ -22,6 +40,9 @@ export default function Home() {
 
       {/* Hero Section */}
       <header className="relative z-10 max-w-5xl mx-auto px-6 pt-12 pb-20 text-center">
+        <div className="mb-8 flex justify-end text-left">
+          <HomeLoginPanel />
+        </div>
         
         {/* Coming Soon Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 text-xs font-medium text-indigo-400 mb-8 shadow-inner">
