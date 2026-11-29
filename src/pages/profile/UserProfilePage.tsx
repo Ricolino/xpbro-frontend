@@ -323,12 +323,6 @@ export const UserProfilePage = () => {
             onTestConnection={() => steamApi.testConnection()}
             onSyncLibrary={() => steamApi.syncLibrary()}
           />
-          {steamProfileError && (
-            <p role="alert" className="text-sm text-red-400 md:col-span-3">
-              {steamProfileError}
-            </p>
-          )}
-
           <BggIntegrationCard
             initialUsername={bggUsername}
             initialConnected={false}
@@ -354,6 +348,11 @@ export const UserProfilePage = () => {
             description="Connect your BGA account."
           />
         </div>
+        {steamProfileError && (
+          <p role="alert" className="mt-4 text-sm text-red-400">
+            {steamProfileError}
+          </p>
+        )}
       </section>
 
       {/* Future Features */}
