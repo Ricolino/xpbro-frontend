@@ -14,10 +14,11 @@ export const ErrorMessage = ({
       className="
         rounded-lg
         border
-        border-red-300
-        bg-red-50
-        p-4
-        text-red-700
+        border-rose-500/30
+        bg-rose-500/10
+        p-3
+        text-sm
+        text-rose-300
       "
       role="alert"
     >
