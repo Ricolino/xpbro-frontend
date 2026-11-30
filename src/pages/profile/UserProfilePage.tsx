@@ -14,6 +14,10 @@ import {
   steamApi,
   type SteamProfileResponse,
 } from "@/features/integrations/api/SteamApi";
+import {
+  xboxApi,
+  type XboxProfileResponse,
+} from "@/features/integrations/api/XboxApi";
 
 export const UserProfilePage = () => {
   const { user } = useAuth();
@@ -34,6 +38,12 @@ export const UserProfilePage = () => {
     lastSyncAt: null,
   });
   const [steamProfileError, setSteamProfileError] = useState("");
+  const [xboxProfile, setXboxProfile] = useState<XboxProfileResponse>({
+    gamertag: "",
+    configured: false,
+    connected: false,
+  });
+  const [xboxProfileError, setXboxProfileError] = useState("");
 
   useEffect(() => {
     if (!user) {
@@ -159,6 +169,42 @@ export const UserProfilePage = () => {
       active = false;
     };
   }, [user, location.key]);
+
+  useEffect(() => {
+    if (!user) {
+      return;
+    }
+
+    let active = true;
+
+    const loadXboxProfile = async () => {
+      try {
+        const profile = await xboxApi.getProfile();
+
+        if (active) {
+          setXboxProfile(profile);
+          const xboxStatus = new URLSearchParams(location.search).get("xbox");
+          setXboxProfileError(
+            xboxStatus === "cancelled"
+              ? "Xbox account connection was cancelled."
+              : xboxStatus === "error"
+                ? "Could not verify your Xbox account. Please try again."
+                : "",
+          );
+        }
+      } catch {
+        if (active) {
+          setXboxProfileError("Could not load your Xbox integration settings.");
+        }
+      }
+    };
+
+    void loadXboxProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [user, location.search]);
 
   if (!user) {
     return null;
@@ -510,7 +556,14 @@ export const UserProfilePage = () => {
             description="Connect your BGA account."
           />
           <EpicIntegrationCard />
-          <XboxIntegrationCard />
+          <XboxIntegrationCard
+            initialGamertag={xboxProfile.gamertag}
+            initialConnected={xboxProfile.connected}
+            onConnect={async () => {
+              const { authorizationUrl } = await xboxApi.beginConnect();
+              window.location.assign(authorizationUrl);
+            }}
+          />
           <BgStatsImportCard />
         </div>
         {bggProfileError && (
@@ -521,6 +574,11 @@ export const UserProfilePage = () => {
         {steamProfileError && (
           <p role="alert" className="mt-4 text-sm text-red-400">
             {steamProfileError}
+          </p>
+        )}
+        {xboxProfileError && (
+          <p role="alert" className="mt-4 text-sm text-red-400">
+            {xboxProfileError}
           </p>
         )}
       </section>

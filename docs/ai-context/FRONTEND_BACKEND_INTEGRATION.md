@@ -44,6 +44,17 @@ For each feature, establish and report as relevant:
 - Whether frontend behavior and types match the backend implementation.
 - Any backend work needed if the required behavior is absent or different.
 
+## Xbox Account Linking
+
+The profile card optionally links the user's Microsoft/Xbox account without
+changing XPBRO authentication. The frontend calls authenticated
+`POST /xbox/connect`, then navigates to the returned `authorizationUrl`.
+After the backend verifies the Xbox Live profile, it redirects to
+`/profile?xbox=connected`; the frontend reloads `GET /xbox/profile`, which
+returns the verified Gamertag and configured/connected flags. The backend
+stores the XUID and Gamertag; the frontend does not receive or store the XUID.
+Xbox library synchronization remains unavailable.
+
 Do not invent API routes, payload fields, or backend capabilities. If a
 required backend change is outside the requested scope, describe the needed
 backend changes rather than silently introducing an assumed contract. If the

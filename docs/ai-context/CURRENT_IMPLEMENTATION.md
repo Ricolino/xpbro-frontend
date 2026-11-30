@@ -190,9 +190,10 @@ The profile page is implemented as a read-oriented account screen:
 - Load and display Steam integration settings
 - Save and test a SteamID64
 - Synchronize and display Steam library counts
-- Display dedicated Epic Games and Xbox integration cards with profile and
-  library states; connectivity is unavailable because neither service has an
-  ASP.NET Core API contract implemented
+- Optionally connect a Microsoft/Xbox account to verify and display its
+  Gamertag; the backend resolves and stores its XUID
+- Display a dedicated Epic Games integration card; Epic connectivity is
+  unavailable because no ASP.NET Core API contract is implemented
 - Display a BGStats export file picker; importing is unavailable until a
   backend import endpoint and contract are provided
 
@@ -396,7 +397,7 @@ Not implemented:
 - Persistent BGG sync status and timestamp
 - Board Game Arena integration
 - Epic Games integration
-- Xbox integration
+- Xbox library synchronization
 
 ## 11C. BGStats Import
 
