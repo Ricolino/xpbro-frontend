@@ -13,6 +13,10 @@ export type SteamProfileResponse = {
   visibility?: number | null;
 };
 
+export type ConnectSteamResponse = {
+  authorizationUrl: string;
+};
+
 export type TestSteamConnectionResponse = {
   success: boolean;
   userExists: boolean;
@@ -39,10 +43,10 @@ export const steamApi = {
     return response.data;
   },
 
-  async saveSteamId(steamId: string): Promise<void> {
-    await api.put("/steam/steam-id", {
-      steamId,
-    });
+  async beginConnect(): Promise<ConnectSteamResponse> {
+    const response = await api.post<ConnectSteamResponse>("/steam/connect");
+
+    return response.data;
   },
 
   async testConnection(): Promise<TestSteamConnectionResponse> {

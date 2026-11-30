@@ -12,6 +12,7 @@ import XboxIntegrationCard from "@/features/integrations/components/XboxIntegrat
 import EpicIntegrationCard from "@/features/integrations/components/EpicIntegrationCard";
 import {
   steamApi,
+  type TestSteamConnectionResponse,
   type SteamProfileResponse,
 } from "@/features/integrations/api/SteamApi";
 import {
@@ -38,6 +39,15 @@ export const UserProfilePage = () => {
     lastSyncAt: null,
   });
   const [steamProfileError, setSteamProfileError] = useState("");
+  const [steamConnection, setSteamConnection] =
+    useState<TestSteamConnectionResponse>({
+      success: false,
+      userExists: false,
+      profileAccessible: false,
+      apiReachable: false,
+      gamesCount: 0,
+      importedGamesCount: 0,
+    });
   const [xboxProfile, setXboxProfile] = useState<XboxProfileResponse>({
     gamertag: "",
     configured: false,
@@ -122,7 +132,28 @@ export const UserProfilePage = () => {
 
         if (active) {
           setSteamProfile(profile);
-          setSteamProfileError("");
+          setSteamConnection({
+            success: false,
+            userExists: false,
+            profileAccessible: false,
+            apiReachable: false,
+            gamesCount: profile.gamesCount,
+            importedGamesCount: profile.importedGamesCount,
+            personaName: profile.personaName,
+            avatarUrl: profile.avatarUrl,
+            profileUrl: profile.profileUrl,
+            visibility: profile.visibility,
+          });
+          const steamStatus = new URLSearchParams(location.search).get("steam");
+          setSteamProfileError(
+            steamStatus === "cancelled"
+              ? "Steam account connection was cancelled."
+              : steamStatus === "already-linked"
+                ? "This Steam account is already linked to another XPBRO account."
+                : steamStatus === "error"
+                  ? "Could not verify your Steam account. Please try again."
+                  : "",
+          );
         }
 
         if (!active || !profile.configured) {
@@ -133,9 +164,10 @@ export const UserProfilePage = () => {
           const connection = await steamApi.testConnection();
 
           if (active) {
+            setSteamConnection(connection);
             setSteamProfile((current) => ({
               ...current,
-              connected: connection.success,
+              connected: current.connected,
               personaName: connection.personaName ?? current.personaName,
               avatarUrl: connection.avatarUrl ?? current.avatarUrl,
               profileUrl: connection.profileUrl ?? current.profileUrl,
@@ -144,7 +176,7 @@ export const UserProfilePage = () => {
             setSteamProfileError(
               connection.success
                 ? ""
-                : "Could not verify your Steam account.",
+                : "Could not access your Steam library. Check its privacy settings.",
             );
           }
         } catch {
@@ -168,7 +200,7 @@ export const UserProfilePage = () => {
     return () => {
       active = false;
     };
-  }, [user, location.key]);
+  }, [user, location.search]);
 
   useEffect(() => {
     if (!user) {
@@ -187,6 +219,8 @@ export const UserProfilePage = () => {
           setXboxProfileError(
             xboxStatus === "cancelled"
               ? "Xbox account connection was cancelled."
+              : xboxStatus === "already-linked"
+                ? "This Xbox account is already linked to another XPBRO account."
               : xboxStatus === "error"
                 ? "Could not verify your Xbox account. Please try again."
                 : "",
@@ -455,37 +489,18 @@ export const UserProfilePage = () => {
           <SteamIntegrationCard
             initialSteamId={steamProfile.steamId}
             initialConnected={steamProfile.connected}
-            initialGamesCount={steamProfile.gamesCount}
-            initialImportedGamesCount={steamProfile.importedGamesCount}
+            initialConnection={steamConnection}
             lastSyncAt={steamProfile.lastSyncAt}
-            initialPersonaName={steamProfile.personaName}
-            initialAvatarUrl={steamProfile.avatarUrl}
-            initialProfileUrl={steamProfile.profileUrl}
-            initialVisibility={steamProfile.visibility}
-            onSave={async (steamId) => {
-              await steamApi.saveSteamId(steamId);
-
-              setSteamProfileError("");
-              setSteamProfile((current) => ({
-                ...current,
-                steamId,
-                configured: true,
-                connected: false,
-                gamesCount: 0,
-                importedGamesCount: 0,
-                lastSyncAt: null,
-                personaName: null,
-                avatarUrl: null,
-                profileUrl: null,
-                visibility: null,
-              }));
+            onConnect={async () => {
+              const { authorizationUrl } = await steamApi.beginConnect();
+              window.location.assign(authorizationUrl);
             }}
             onTestConnection={async () => {
               const result = await steamApi.testConnection();
 
+              setSteamConnection(result);
               setSteamProfile((current) => ({
                 ...current,
-                connected: result.success,
                 gamesCount: result.gamesCount,
                 importedGamesCount: result.importedGamesCount,
                 personaName: result.personaName,
@@ -493,17 +508,19 @@ export const UserProfilePage = () => {
                 profileUrl: result.profileUrl,
                 visibility: result.visibility,
               }));
-              setSteamProfileError(
-                result.success
-                  ? ""
-                  : "Could not verify your Steam account.",
-              );
+              setSteamProfileError("");
 
               return result;
             }}
             onSyncLibrary={async () => {
               const result = await steamApi.syncLibrary();
 
+              setSteamConnection((current) => ({
+                ...current,
+                success: true,
+                gamesCount: result.gamesCount,
+                importedGamesCount: result.importedGamesCount,
+              }));
               setSteamProfile((current) => ({
                 ...current,
                 connected: true,

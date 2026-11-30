@@ -287,6 +287,18 @@ The BoardGameGeek integration module provides:
 The synchronization callback is currently a placeholder. It does not call a
 backend collection-sync endpoint yet.
 
+## Steam Integration API
+
+The Steam integration module provides:
+
+- getProfile - GET /steam/profile
+- beginConnect - POST /steam/connect
+- testConnection - GET /steam/connection-test
+- syncLibrary - POST /steam/sync
+
+Account linking uses Steam OpenID through the backend. The Steam Web API key
+remains server-side; the frontend never submits a SteamID64 for verification.
+
 ---
 
 # 9. Auth Layer
@@ -450,6 +462,12 @@ Use flex flex-wrap gap-2.
 
 Collection synchronization is not implemented. The profile page's sync
 callback only logs a message and contains a commented TODO for a future API.
+
+## Steam
+
+- Link the current XPBRO account to a verified Steam account using OpenID
+- Load Steam profile and library status
+- Synchronize publicly accessible owned games through the backend
 
 ## Placeholder UI
 

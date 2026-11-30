@@ -187,9 +187,9 @@ The profile page is implemented as a read-oriented account screen:
 - Load and display the configured BoardGameGeek username
 - Save and test the configured BoardGameGeek username
 - Display BoardGameGeek connection verification and collection counts
-- Load and display Steam integration settings
-- Save and test a SteamID64
-- Synchronize and display Steam library counts
+- Link Steam through Steam OpenID without changing XPBRO sign-in methods
+- Display the verified Steam profile and library details when available
+- Test Steam library access and synchronize public Steam game libraries
 - Optionally connect a Microsoft/Xbox account to verify and display its
   Gamertag; the backend resolves and stores its XUID
 - Display a dedicated Epic Games integration card; Epic connectivity is
@@ -440,23 +440,35 @@ frontend renders that field as HTML.
 
 The profile page includes a Steam integration card.
 
-Backend contract expected by the frontend:
+The authenticated frontend uses these backend endpoints:
 
-- GET /steam/profile returns `steamId`, `configured`, `connected`,
+- `GET /steam/profile` returns `steamId`, `configured`, `connected`,
   `gamesCount`, `importedGamesCount`, and nullable `lastSyncAt`.
-- `importedGamesCount` represents the total number of Steam library games
-  currently present in XPBRO, not only the number newly imported in one sync.
-- GET /steam/profile and GET /steam/connection-test may include
-  `personaName`, `avatarUrl`, `profileUrl`, and `visibility` to display Steam
-  account details after connection verification.
-- PUT /steam/steam-id accepts `{ "steamId": "<17-digit SteamID64>" }`.
-- GET /steam/connection-test returns `success`, `userExists`,
+- `POST /steam/connect` returns an `authorizationUrl` for Steam OpenID and
+  sets a short-lived HttpOnly nonce cookie.
+- `GET /steam/callback` validates the Steam OpenID response, associates the
+  verified SteamID64 with the XPBRO user from protected state, and redirects
+  to `/profile?steam=connected`, `cancelled`, `already-linked`, or `error`.
+- `GET /steam/connection-test` returns `success`, `userExists`,
   `profileAccessible`, `apiReachable`, `gamesCount`, and
   `importedGamesCount`.
-- POST /steam/sync returns `gamesCount`, `importedGamesCount`, and
+- `POST /steam/sync` returns `gamesCount`, `importedGamesCount`, and
   `lastSyncAt`.
 
-The Steam backend endpoints are not implemented in this frontend repository.
+The Steam callback authenticates only the Steam account association. XPBRO
+authentication remains the existing password or Google flow. Steam OpenID
+assertions are verified server-to-server; no Steam access or refresh tokens
+are stored.
+
+- Existing SteamID64 values entered manually are not treated as verified links;
+  those users must connect Steam through OpenID.
+- `connected` means Steam ownership was verified and linked.
+- The Steam library must be publicly accessible for game counts and sync.
+- `importedGamesCount` represents the total number of Steam library games
+  currently present in XPBRO, not only the number newly imported in one sync.
+- `GET /steam/profile` and `GET /steam/connection-test` may include
+  `personaName`, `avatarUrl`, `profileUrl`, and `visibility` to display Steam
+  account details after connection verification.
 
 ---
 

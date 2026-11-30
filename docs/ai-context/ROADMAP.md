@@ -44,10 +44,19 @@ Not implemented:
 
 - Collection synchronization API and workflow
 - Initial connected-state persistence in the profile card
-- Steam integration
 - Board Game Arena integration
 
 Status: Partial.
+
+## Steam Integration
+
+Implemented:
+
+- Steam OpenID account linking to an existing XPBRO account
+- Steam profile and library connection checks
+- Steam library synchronization and profile counts
+
+The Steam library must be public for game synchronization.
 
 ---
 
