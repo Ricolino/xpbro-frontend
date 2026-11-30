@@ -59,6 +59,11 @@ The frontend must never communicate directly with:
 All authentication, authorization, data access,
 and business-critical security decisions belong to the backend.
 
+For API-integrated frontend work, use
+`FRONTEND_BACKEND_INTEGRATION.md` to review the backend contexts and verify the
+relevant backend source. Keep frontend and backend API documentation in sync
+when the contract changes.
+
 ---
 
 # 4. Authentication Architecture

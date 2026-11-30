@@ -158,6 +158,10 @@ or architectural change:
 3. Read `docs/ai-context/CURRENT_IMPLEMENTATION.md`.
 4. Read `docs/ai-context/ROADMAP.md` when relevant.
 5. Inspect the actual source code related to the task.
+6. For work that integrates with the API, authentication, or server data,
+   follow `docs/ai-context/FRONTEND_BACKEND_INTEGRATION.md`: read all listed
+   backend contexts and inspect the relevant backend implementation before
+   deciding whether frontend or backend changes are needed.
 
 Do not rely only on the documentation.
 The actual codebase is the source of truth.
@@ -188,6 +192,14 @@ Before implementing a feature, identify:
 
 Never create duplicate functionality without first
 checking the existing codebase.
+
+For API-integrated features, verify endpoint behavior, authorization, request
+and response contracts, and error behavior against the backend source code.
+If required backend behavior is missing or differs, clearly propose the
+necessary backend changes; do not invent endpoints or silently assume a
+contract. When a task includes backend changes, update the relevant backend
+documentation and context files as well as affected frontend documentation.
+Keep the backend API contract and frontend integration context synchronized.
 
 ## Important
 
