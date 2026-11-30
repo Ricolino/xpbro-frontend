@@ -8,6 +8,8 @@ import BggIntegrationCard from "@/features/integrations/components/BggIntegratio
 import { bggApi } from "@/features/integrations/api/BggApi";
 import BgStatsImportCard from "@/features/integrations/components/BgStatsImportCard";
 import SteamIntegrationCard from "@/features/integrations/components/SteamIntegrationCard";
+import XboxIntegrationCard from "@/features/integrations/components/XboxIntegrationCard";
+import EpicIntegrationCard from "@/features/integrations/components/EpicIntegrationCard";
 import {
   steamApi,
   type SteamProfileResponse,
@@ -507,14 +509,8 @@ export const UserProfilePage = () => {
             title="Board Game Arena"
             description="Connect your BGA account."
           />
-          <ServiceCard
-            title="Epic Games"
-            description="Connect your Epic Games account."
-          />
-          <ServiceCard
-            title="Xbox"
-            description="Connect your Xbox account."
-          />
+          <EpicIntegrationCard />
+          <XboxIntegrationCard />
           <BgStatsImportCard />
         </div>
         {bggProfileError && (

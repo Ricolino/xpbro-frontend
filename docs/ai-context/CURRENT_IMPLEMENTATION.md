@@ -190,7 +190,9 @@ The profile page is implemented as a read-oriented account screen:
 - Load and display Steam integration settings
 - Save and test a SteamID64
 - Synchronize and display Steam library counts
-- Display Epic Games and Xbox integration placeholders
+- Display dedicated Epic Games and Xbox integration cards with profile and
+  library states; connectivity is unavailable because neither service has an
+  ASP.NET Core API contract implemented
 - Display a BGStats export file picker; importing is unavailable until a
   backend import endpoint and contract are provided
 
