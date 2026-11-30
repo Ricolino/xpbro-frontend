@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { 
   Rocket, 
@@ -28,10 +28,6 @@ export default function Home() {
     );
   }
 
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   return (
     <div className="relative min-h-screen w-full bg-[#0a0c10] font-sans text-slate-100 selection:bg-indigo-500 selection:text-white">
       
@@ -54,7 +50,16 @@ export default function Home() {
             className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#0a0c10]/10 via-[#0a0c10]/20 to-[#0a0c10]/70"
           />
           <div className="flex w-full max-w-5xl justify-center sm:justify-end">
-            <HomeLoginPanel />
+            {isAuthenticated ? (
+              <Link
+                to="/dashboard"
+                className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-black/20 transition hover:from-indigo-500 hover:to-violet-500 focus:outline-none focus:ring-2 focus:ring-indigo-400/60"
+              >
+                Go to dashboard
+              </Link>
+            ) : (
+              <HomeLoginPanel />
+            )}
           </div>
         </div>
         

@@ -16,6 +16,11 @@ export const Header = () => {
   const menuRef = useRef<HTMLDivElement>(null);
   const { data: newsUnreadCount } = useNewsUnreadCount(isAuthenticated);
 
+  const userInitial = (
+    user?.firstName?.[0] ??
+    user?.email?.[0] ??
+    "U"
+  ).toUpperCase();
   const isAdmin = user?.roles.includes("Admin") ?? false;
   const unreadNewsCount = newsUnreadCount?.count ?? 0;
   const newsLabel =
@@ -82,7 +87,7 @@ export const Header = () => {
       <div className="mx-auto flex h-24 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Logo */}
         <Link
-          to={isAuthenticated ? "/dashboard" : "/"}
+          to="/"
           className="flex items-center gap-3"
         >
           <div
@@ -228,27 +233,28 @@ export const Header = () => {
               type="button"
               aria-haspopup="true"
               aria-expanded={menuOpen}
-              aria-label="User menu"
+              aria-label={isAuthenticated ? "Account menu" : "Login menu"}
               onClick={() => setMenuOpen((current) => !current)}
-              className="
+              className={`
                 flex
                 h-10
                 w-10
                 items-center
                 justify-center
                 rounded-xl
-                border
-                border-slate-700
-                bg-slate-900/70
-                text-slate-300
                 backdrop-blur-sm
                 transition-all
                 duration-200
                 hover:border-indigo-500/40
                 hover:text-white
-              "
+                ${
+                  isAuthenticated
+                    ? "border border-indigo-500/30 bg-gradient-to-tr from-indigo-600 to-purple-500 font-bold text-white shadow-lg shadow-indigo-500/20"
+                    : "border border-slate-700 bg-slate-900/70 text-slate-300"
+                }
+              `}
             >
-              <User size={20} />
+              {isAuthenticated ? userInitial : <User size={20} />}
             </button>
 
             <div

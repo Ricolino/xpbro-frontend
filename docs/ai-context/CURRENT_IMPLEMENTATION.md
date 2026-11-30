@@ -70,9 +70,10 @@ Implemented:
 
 ## Public Home
 
-- Shows a compact sign-in panel for unauthenticated visitors.
-- Redirects authenticated visitors to the dashboard after startup
-  authentication completes.
+- Remains accessible to both unauthenticated and authenticated visitors.
+- Shows a compact sign-in panel to unauthenticated visitors.
+- Replaces the sign-in panel with a dashboard link for authenticated visitors.
+- The header logo links to the public home page for all visitors.
 
 ## LoginPage
 
@@ -263,6 +264,15 @@ Responsibilities:
 - User information
 - Logout
 - Main content
+
+### PublicLayout and Header
+
+- PublicLayout wraps the public home, login, and registration pages.
+- The header logo links to the public home page.
+- The desktop account menu shows the user's first initial (falling back to the
+  email initial, then `U`) when authenticated, and a user icon otherwise.
+- The header menu provides login and registration links when unauthenticated,
+  and account navigation and logout when authenticated.
 
 ## Users
 
