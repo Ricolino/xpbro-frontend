@@ -66,7 +66,7 @@ export const AdminNewsSection = () => {
           aria-expanded={newsExpanded}
           aria-controls={newsContentId}
           onClick={() => setNewsExpanded((expanded) => !expanded)}
-          className="flex w-full items-center justify-between gap-3 rounded-xl text-left transition hover:bg-slate-800/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
+          className="flex w-full items-center justify-between gap-3 rounded-xl p-3 text-left transition hover:bg-slate-800/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-400"
         >
           <span className="flex min-w-0 items-center gap-3">
             <span className="rounded-xl bg-indigo-500/10 p-2.5">
