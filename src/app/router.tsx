@@ -9,6 +9,8 @@ import {
   GoogleCallbackPage,
   Home,
   LoginPage,
+  NewsDetailPage,
+  NewsPage,
   RegisterPage,
   UserProfilePage,
 } from "@/app/lazy-routes";
@@ -71,6 +73,16 @@ export const router = createBrowserRouter([
           {
             path: "/profile",
             element: <UserProfilePage />,
+          },
+
+          {
+            path: "/news",
+            element: <NewsPage />,
+          },
+
+          {
+            path: "/news/:slug",
+            element: <NewsDetailPage />,
           },
         ],
       },

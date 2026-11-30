@@ -93,12 +93,17 @@ Status: Planned.
 - Notification UI
 - Notification management
 
+The News announcement pages, unread count, and mark-all-read UI are implemented
+in the frontend. Their backend API dependencies are not verified in this
+repository.
+
 ## UI System
 
 - shadcn/ui migration
 - Consistent component system
 
-Status: Planned.
+Status: Partial — backend endpoints and response contracts remain to be
+implemented or verified.
 
 ---
 

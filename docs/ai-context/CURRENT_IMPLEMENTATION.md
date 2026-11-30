@@ -380,6 +380,35 @@ The profile page displays a BGStats import card with a file picker. The import
 button remains disabled because this frontend repository does not include a
 BGStats import API endpoint or request contract.
 
+## 11D. News
+
+The authenticated frontend includes:
+
+- `/news` with paginated infinite scrolling and a manual load-more button
+- Full article content displayed in each list card
+- `/news/:slug` detail pages with the cover, category, publication date, and
+  backend-provided HTML body
+- An unread count in the header, capped at `News(99+)`
+- A "mark all as read" action
+
+The frontend uses these backend endpoints:
+
+- `GET /api/news?cursor=<opaque-cursor>` returns `{ items, nextCursor }`.
+  The initial request omits `cursor`; subsequent requests send the returned
+  cursor. Each item has `slug`, `type` (`Announcement`, `Release`, or
+  `Maintenance`), nullable `coverImageUrl` and `publishedAt`, `title`, and
+  `excerpt`. `Announcement` is displayed with the `Important` badge.
+- `GET /api/news/{slug}` returns one item with the same fields plus `bodyHtml`.
+- `GET /api/news/unread-count` returns `{ count }` and requires authentication.
+- `POST /api/news/mark-all-read` requires authentication and marks all
+  announcements read for the current user.
+
+The list and detail endpoints are anonymous; the unread endpoints are
+authenticated. Axios uses `VITE_API_URL` as its base URL, so the News API
+module uses `/news...` paths and relies on that base URL to provide the `/api`
+prefix. The backend must sanitize `bodyHtml` before returning it because the
+frontend renders that field as HTML.
+
 ---
 
 # 11B. Steam Integration

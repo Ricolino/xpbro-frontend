@@ -35,3 +35,13 @@ export const AdminUsersPage = lazy(() =>
     }),
   ),
 );
+export const NewsPage = lazy(() =>
+  import("@/pages/news/NewsPage").then(({ NewsPage }) => ({
+    default: NewsPage,
+  })),
+);
+export const NewsDetailPage = lazy(() =>
+  import("@/pages/news/NewsDetailPage").then(({ NewsDetailPage }) => ({
+    default: NewsDetailPage,
+  })),
+);

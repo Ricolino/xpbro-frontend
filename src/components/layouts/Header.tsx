@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Menu, Trophy, User, X } from "lucide-react";
 
 import { useAuth } from "@/auth/useAuth";
+import { useNewsUnreadCount } from "@/features/news/hooks/useNews";
 
 export const Header = () => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -13,8 +14,14 @@ export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
+  const { data: newsUnreadCount } = useNewsUnreadCount(isAuthenticated);
 
   const isAdmin = user?.roles.includes("Admin") ?? false;
+  const unreadNewsCount = newsUnreadCount?.count ?? 0;
+  const newsLabel =
+    unreadNewsCount > 0
+      ? `News(${unreadNewsCount > 99 ? "99+" : unreadNewsCount})`
+      : "News";
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -157,18 +164,18 @@ export const Header = () => {
                 Admin Squad — Coming Soon
               </span>
 
-              <span
-                aria-disabled="true"
+              <Link
+                to="/news"
                 className="
-                  cursor-not-allowed
                   text-sm
                   font-medium
-                  text-slate-500
-                  opacity-60
+                  text-slate-400
+                  transition-colors
+                  hover:text-white
                 "
               >
-                News — Coming Soon
-              </span>
+                {newsLabel}
+              </Link>
 
               {isAdmin && (
                 <Link
@@ -359,19 +366,20 @@ export const Header = () => {
                     Admin Squad — Coming Soon
                   </span>
 
-                  <span
-                    aria-disabled="true"
+                  <Link
+                    to="/news"
+                    onClick={closeMenu}
                     className="
                       block
-                      cursor-not-allowed
                       px-4
                       py-3
-                      text-slate-500
-                      opacity-60
+                      text-slate-300
+                      hover:bg-slate-800/70
+                      hover:text-white
                     "
                   >
-                    News — Coming Soon
-                  </span>
+                    {newsLabel}
+                  </Link>
 
                   {isAdmin && (
                     <Link
@@ -481,12 +489,13 @@ export const Header = () => {
                 Admin Squad — Coming Soon
               </span>
 
-              <span
-                aria-disabled="true"
-                className="cursor-not-allowed py-3 text-slate-500 opacity-60"
+              <Link
+                to="/news"
+                onClick={closeMobileMenu}
+                className="py-3 text-slate-300"
               >
-                News — Coming Soon
-              </span>
+                {newsLabel}
+              </Link>
 
               {isAdmin && (
                 <Link
