@@ -207,16 +207,28 @@ elements.
 Implemented:
 
 - AdminUsersPage
+- Administration sections for users and news
 
 User administration features:
 
 - User listing
+- Client-side user search
 - Enable user
 - Disable user
 - Delete user
 - Assign role
 - Remove role
 - Reset password
+
+News administration features:
+
+- Full-width news administration section
+- Client-side news search
+- News table
+- Administrative news publication form UI
+
+The news publication form is currently disabled because this frontend
+repository does not have an administrative create/publish news API contract.
 
 ---
 

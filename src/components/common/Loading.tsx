@@ -15,11 +15,11 @@ export const Loading = ({
       />
 
       <div className="text-center">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lg font-semibold text-white">
           {title}
         </h2>
 
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-slate-400">
           {message}
         </p>
       </div>

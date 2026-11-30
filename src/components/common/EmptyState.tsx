@@ -8,12 +8,12 @@ export const EmptyState = ({
   message = "No data is available.",
 }: EmptyStateProps) => {
   return (
-    <div className="rounded-lg border bg-white p-8 text-center">
-      <h2 className="mb-2 text-lg font-semibold">
+    <div className="rounded-xl border border-slate-800 bg-slate-950/50 p-8 text-center">
+      <h2 className="mb-2 text-lg font-semibold text-white">
         {title}
       </h2>
 
-      <p className="text-gray-500">
+      <p className="text-sm text-slate-400">
         {message}
       </p>
     </div>

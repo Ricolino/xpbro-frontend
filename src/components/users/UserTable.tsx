@@ -26,81 +26,87 @@ export const UserTable = ({
   onResetPassword,
 }: UserTableProps) => {
   if (users.length === 0) {
-  return (
-    <EmptyState
-      title="No users found"
-      message="There are currently no users to display."
-    />
-  );
-}
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-950/50">
+        <EmptyState
+          title="No users found"
+          message="No users match the current filters."
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full border bg-white">
+    <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <table className="min-w-full text-sm">
         <thead>
-          <tr className="bg-gray-100">
-            <th className="border p-2 text-left">
+          <tr className="bg-slate-950/80 text-left text-xs uppercase tracking-wider text-slate-400">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               Email
             </th>
 
-            <th className="border p-2 text-left">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               First Name
             </th>
 
-            <th className="border p-2 text-left">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               Last Name
             </th>
 
-            <th className="border p-2 text-left">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               Active
             </th>
 
-            <th className="border p-2 text-left">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               Email Confirmed
             </th>
 
-            <th className="border p-2 text-left">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               Roles
             </th>
 
-            <th className="border p-2 text-left">
+            <th className="whitespace-nowrap px-4 py-3 font-semibold">
               Actions
             </th>
           </tr>
         </thead>
 
-        <tbody>
+        <tbody className="divide-y divide-slate-800">
           {users.map((user) => (
-            <tr key={user.id}>
-              <td className="border p-2">
+            <tr key={user.id} className="bg-slate-900/40 transition-colors hover:bg-slate-900/80">
+              <td className="max-w-[18rem] whitespace-nowrap px-4 py-3 font-medium text-slate-200">
                 {user.email}
               </td>
 
-              <td className="border p-2">
+              <td className="whitespace-nowrap px-4 py-3 text-slate-300">
                 {user.firstName}
               </td>
 
-              <td className="border p-2">
+              <td className="whitespace-nowrap px-4 py-3 text-slate-300">
                 {user.lastName}
               </td>
 
-              <td className="border p-2">
-                {user.isActive
-                  ? "Yes"
-                  : "No"}
+              <td className="whitespace-nowrap px-4 py-3">
+                <span
+                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    user.isActive
+                      ? "bg-emerald-500/10 text-emerald-300"
+                      : "bg-slate-700/50 text-slate-400"
+                  }`}
+                >
+                  {user.isActive ? "Active" : "Disabled"}
+                </span>
               </td>
 
-              <td className="border p-2">
-                {user.emailConfirmed
-                  ? "Yes"
-                  : "No"}
+              <td className="whitespace-nowrap px-4 py-3 text-slate-300">
+                {user.emailConfirmed ? "Confirmed" : "Pending"}
               </td>
 
-              <td className="border p-2">
-                {user.roles.join(", ")}
+              <td className="min-w-[10rem] px-4 py-3 text-slate-300">
+                {user.roles.length > 0 ? user.roles.join(", ") : "No roles"}
               </td>
 
-              <td className="border p-2">
+              <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-2">
                   {user.isActive ? (
                     <button
@@ -110,7 +116,7 @@ export const UserTable = ({
                           user.id
                         )
                       }
-                      className="rounded bg-yellow-500 px-3 py-1 text-white"
+                      className="min-h-9 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
                     >
                       Disable
                     </button>
@@ -122,7 +128,7 @@ export const UserTable = ({
                           user.id
                         )
                       }
-                      className="rounded bg-green-600 px-3 py-1 text-white"
+                      className="min-h-9 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
                     >
                       Enable
                     </button>
@@ -135,7 +141,7 @@ export const UserTable = ({
                         user
                       )
                     }
-                    className="rounded bg-blue-600 px-3 py-1 text-white"
+                    className="min-h-9 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/20"
                   >
                     Roles
                   </button>
@@ -147,7 +153,7 @@ export const UserTable = ({
                         user
                       )
                     }
-                    className="rounded bg-purple-600 px-3 py-1 text-white"
+                    className="min-h-9 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs font-semibold text-violet-300 transition hover:bg-violet-500/20"
                   >
                     Reset Password
                   </button>
@@ -159,7 +165,7 @@ export const UserTable = ({
                         user.id
                       )
                     }
-                    className="rounded bg-red-600 px-3 py-1 text-white"
+                    className="min-h-9 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
                   >
                     Delete
                   </button>
