@@ -1,9 +1,8 @@
 import { Trophy } from "lucide-react";
 
-export const Footer = () => {
-  const currentYear =
-    new Date().getFullYear();
+const currentYear = new Date().getFullYear();
 
+export const Footer = () => {
   return (
     <footer className="border-t border-slate-800/60 bg-transparent">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">

@@ -448,10 +448,11 @@ callback only logs a message and contains a commented TODO for a future API.
 
 ## Placeholder UI
 
-The dashboard and profile contain preview UI for collections, activity,
-sessions, friends, achievements, Steam, Board Game Arena, and related
-features. These sections are informational placeholders, not implemented
-data workflows.
+The dashboard displays an owned-games collection UI grouped into expandable
+platform sections, with total, board-game, and digital-game XPBRO ranks. Its
+`GET /games/collection` data endpoint is not yet implemented. Other dashboard
+and profile previews for activity, sessions, friends, achievements, and related
+features remain informational placeholders.
 
 ---
 

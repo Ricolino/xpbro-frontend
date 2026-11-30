@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { authApi } from "@/api/auth.api";
-import { useAuth } from "@/auth/AuthContext";
+import { useAuth } from "@/auth/useAuth";
 import { ErrorMessage } from "@/components/common/ErrorMessage";
 import { Gamepad2 } from "lucide-react";
 

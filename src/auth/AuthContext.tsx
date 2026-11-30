@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -15,40 +13,17 @@ import { setAccessToken } from "@/api/axios";
 import {
   subscribeToSessionExpired,
 } from "@/auth/auth-events";
-
-import { showError } from "@/utils/toast";
+import {
+  AuthContext,
+  type AuthContextValue,
+} from "@/auth/auth-context";
 
 import type {
   CurrentUser,
   LoginRequest,
 } from "@/types";
 
-interface AuthContextValue {
-  user: CurrentUser | null;
-
-  isAuthenticated: boolean;
-
-  isLoading: boolean;
-
-  login: (
-    request: LoginRequest
-  ) => Promise<void>;
-
-  logout: () => Promise<void>;
-
-  refreshUser: () => Promise<void>;
-
-  authenticate: (
-    accessToken: string
-  ) => Promise<void>;
-
-  clearAuthentication: () => void;
-}
-
-const AuthContext =
-  createContext<AuthContextValue | null>(
-    null
-  );
+import { showError } from "@/utils/toast";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -213,17 +188,4 @@ export const AuthProvider = ({
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context =
-    useContext(AuthContext);
-
-  if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider"
-    );
-  }
-
-  return context;
 };

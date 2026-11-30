@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { Menu, Trophy, User, X } from "lucide-react";
 
-import { useAuth } from "@/auth/AuthContext";
+import { useAuth } from "@/auth/useAuth";
 
 export const Header = () => {
   const { user, isAuthenticated, logout } = useAuth();

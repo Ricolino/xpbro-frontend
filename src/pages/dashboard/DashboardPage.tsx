@@ -2,12 +2,12 @@ import {
   Activity,
   Award,
   Dice5,
-  Gamepad2,
   Sparkles,
   Users2,
 } from "lucide-react";
 
-import { useAuth } from "@/auth/AuthContext";
+import { useAuth } from "@/auth/useAuth";
+import { OwnedGamesCollection } from "@/features/collection/components/OwnedGamesCollection";
 
 export const DashboardPage = () => {
   const { user } = useAuth();
@@ -76,35 +76,10 @@ export const DashboardPage = () => {
         </div>
       </section>
 
+      <OwnedGamesCollection />
+
       {/* Stats */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div
-          className="
-            rounded-2xl
-            border
-            border-slate-800/80
-            bg-slate-900/60
-            p-5
-            backdrop-blur-sm
-          "
-        >
-          <div className="mb-4 flex items-center justify-between">
-            <Gamepad2 className="h-6 w-6 text-indigo-400" />
-
-            <span className="text-xs text-slate-500">
-              COLLECTION
-            </span>
-          </div>
-
-          <div className="text-2xl font-bold text-white sm:text-3xl">
-            0
-          </div>
-
-          <p className="mt-2 text-sm text-slate-400">
-            Games Owned
-          </p>
-        </div>
-
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <div
           className="
             rounded-2xl

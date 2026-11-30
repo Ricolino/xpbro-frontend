@@ -104,6 +104,78 @@ Implemented:
 
 - Current user display
 - Logout
+- Full-width owned-games collection card with expandable sections and
+  vertically scrollable game lists for each platform
+- Displays XPBRO ranks for total, board-game, and digital-game collection size
+- Collection UI reads `GET /games/collection`; the backend endpoint is not
+  implemented in this frontend repository
+
+### Owned Games Collection API Contract
+
+The authenticated frontend expects:
+
+- `GET /games/collection`
+- Authentication: the existing bearer access token; the backend must determine
+  the current user from the authenticated identity, not a client-supplied user
+  ID
+- `200 OK` response:
+
+```json
+{
+  "platforms": [
+    {
+      "platformId": "steam",
+      "platformName": "Steam",
+      "platformType": "digital",
+      "games": [
+        {
+          "id": "123456",
+          "name": "Example Game"
+        }
+      ]
+    }
+  ],
+  "rankings": {
+    "total": {
+      "rank": 18,
+      "participantCount": 284
+    },
+    "board": {
+      "rank": 4,
+      "participantCount": 61
+    },
+    "digital": {
+      "rank": 22,
+      "participantCount": 239
+    }
+  }
+}
+```
+
+Return an empty `platforms` array when no games are owned. Platforms with no
+owned games may be omitted or returned with an empty `games` array. The
+`platformId` must be stable and unique within the response; each game `id`
+must be unique within its platform. `platformType` is either `board` or
+`digital`. Return all owned games across connected platforms.
+
+The three `rankings` entries are the authenticated user's competition rank
+and the number of eligible XPBRO users in that ranking:
+
+- `total`: all owned game entries across platforms
+- `board`: owned entries on platforms classified as `board`
+- `digital`: owned entries on platforms classified as `digital`
+
+Count each game entry once per platform, matching the collection lists.
+Only users with at least one game in the respective category participate.
+Ties share a rank; the next rank is based on the number of users with a
+strictly larger collection (for example, `1, 1, 3`). Return `rank: null` if
+the current user has no games in that category, and return `participantCount`
+as `0` when there are no eligible users. The backend must compute ranks and
+return only aggregate participant counts, never other users' identities or
+individual collections.
+
+This endpoint and response contract are proposed for backend implementation
+and are not currently available in the frontend's backend dependencies.
 
 ## ProfilePage
 

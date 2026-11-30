@@ -10,7 +10,7 @@ import {
   Activity
 } from 'lucide-react';
 
-import { useAuth } from "@/auth/AuthContext";
+import { useAuth } from "@/auth/useAuth";
 import { HomeLoginPanel } from "@/components/auth/HomeLoginPanel";
 import { Loading } from "@/components/common/Loading";
 
